@@ -1,76 +1,167 @@
-function buildIngredients(mealNames, people) {
-    const meals = getData('meals') || [];
-    const grouped = {};
-
-    mealNames.filter(Boolean).forEach(mealName => {
-        const meal = meals.find(item => item.name === mealName);
-        if (!meal) return;
-
-        meal.ingredients.forEach(ingredient => {
-            const key = ingredient.name.toLowerCase();
-            if (!grouped[key]) grouped[key] = { name: ingredient.name, quantity: 0, unit: ingredient.unit, category: ingredient.category, meals: [] };
-            grouped[key].quantity += calculateScaledQuantity(ingredient.baseQty, meal.baseServings, people);
-            grouped[key].meals.push(meal.name);
-        });
-    });
-
-    return Object.values(grouped);
-}
-
-function currentSuggestions() {
-    const user = getCurrentUser();
-    const plan = (getData('mealPlans') || []).find(item => item.userId === user.id);
-    const people = plan?.servings || 2;
-    const names = plan ? Object.values(plan.days).flatMap(day => Object.values(day)) : [];
-    return { items: buildIngredients(names, people), people };
-}
-
-function addGroceries(items) {
-    const user = getCurrentUser();
-    const ownerKey = String(user.email || user.id || user.name || 'unknown').toLowerCase();
-    const groceries = getData('groceryItems') || [];
-
-    items.forEach(item => {
-        const existing = groceries.find(grocery => (grocery.ownerKey === ownerKey || grocery.userId === user.id) && grocery.itemName.toLowerCase() === item.name.toLowerCase() && grocery.unit === item.unit);
-        if (existing) {
-            existing.quantity += item.quantity;
-            existing.mealNames = [...new Set([...(existing.mealNames || []), ...(item.meals || [])])];
-            existing.ownerKey = ownerKey;
-        } else {
-            groceries.push({ id: generateId(groceries), userId: user.id, ownerKey, itemName: item.name, quantity: item.quantity, unit: item.unit, category: item.category, mealNames: item.meals || [] });
-        }
-    });
-
-    saveData('groceryItems', groceries);
-    showToast('Items added to grocery list!');
-}
 
 function initSuggestions() {
-    const results = currentSuggestions();
+
+    const results = window.databaseSuggestions || [];
+
     const countEl = document.querySelector('#suggestion-count');
-    if (countEl) countEl.textContent = `${results.items.length} ingredients for ${results.people} people`;
 
-    const searchInput = document.querySelector('#suggestion-search, #suggestion_search');
-    const categorySelect = document.querySelector('#suggestion-category, #suggestion_category');
-    const manageButton = document.querySelector('#btnManageIngredients');
+    const searchInput = document.querySelector(
+        '#suggestion-search, #suggestion_search'
+    );
 
-    const render = () => {
-        const search = (searchInput?.value || '').toLowerCase();
-        const category = categorySelect?.value || '';
-        const visibleItems = results.items.filter(item => (!search || item.name.toLowerCase().includes(search)) && (!category || item.category === category));
-        const body = document.querySelector('#suggestion-body');
-        if (body) body.innerHTML = visibleItems.map(item => `<tr><td><strong>${item.name}</strong><div class="small muted">${item.meals.join(', ')}</div></td><td>${item.quantity} ${item.unit}</td><td>${item.category}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No ingredients found. Save a meal plan first.</td></tr>';
-    };
+    const categorySelect = document.querySelector(
+        '#suggestion-category, #suggestion_category'
+    );
 
-    if (searchInput) searchInput.oninput = render;
-    if (categorySelect) categorySelect.onchange = render;
-    if (manageButton) {
-        manageButton.type = 'button';
-        manageButton.onclick = event => {
-            event.preventDefault();
-            addGroceries(results.items);
-            window.location.href = new URL('grocery-list.aspx', document.baseURI).href;
-        };
+    const manageButton = document.querySelector(
+        '#btnManageIngredients'
+    );
+
+    // Display suggestion count
+    if (countEl) {
+        countEl.textContent =
+            results.length + ' ingredients in your grocery suggestions';
     }
+
+    // Render suggestions
+    function render() {
+
+        const search = (searchInput?.value || '').toLowerCase().trim();
+        const category = categorySelect?.value || '';
+
+        const visibleItems = results.filter(function (item) {
+
+            const ingredientName =
+                String(item.IngredientName || '').toLowerCase();
+
+            const itemCategory =
+                item.Category || '';
+
+            return (!search || ingredientName.includes(search))
+                && (!category || itemCategory === category);
+        });
+
+        const body = document.querySelector('#suggestion-body');
+
+        if (!body) return;
+
+        body.innerHTML = visibleItems.map(function (item) {
+
+            return `
+                <tr>
+                    <td>
+                        <strong>${item.IngredientName || ''}</strong>
+                        <div class="small muted">
+                            ${item.MealNames || ''}
+                        </div>
+                    </td>
+                    <td>
+                        ${Number(item.Quantity || 0).toFixed(2)}
+                        ${item.Unit || ''}
+                    </td>
+                    <td>${item.Category || 'Other'}</td>
+                </tr>
+            `;
+
+        }).join('') || `
+            <tr>
+                <td colspan="3" class="muted">
+                    No ingredients found. Generate a meal plan first.
+                </td>
+            </tr>
+        `;
+    }
+
+    // Search
+    if (searchInput) {
+        searchInput.addEventListener('input', render);
+    }
+
+    // Category filter
+    if (categorySelect) {
+        categorySelect.addEventListener('change', render);
+    }
+
+    // Add ingredients to Grocery List
+    if (manageButton) {
+
+        manageButton.type = 'button';
+
+        manageButton.addEventListener('click', function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!results.length) {
+                alert('No grocery suggestions available. Generate a meal plan first.');
+                return;
+            }
+
+            const items = results.map(function (item) {
+
+                return {
+                    itemName: item.IngredientName || '',
+                    quantity: Number(item.Quantity) || 0,
+                    unit: item.Unit || '',
+                    category: item.Category || 'Other',
+                    mealNames: item.MealNames || ''
+                };
+
+            }).filter(function (item) {
+                return item.itemName.trim() !== '' && item.quantity > 0;
+            });
+
+            if (!items.length) {
+                alert('No valid ingredients found.');
+                return;
+            }
+
+            try {
+
+                sessionStorage.setItem(
+                    'databaseGrocerySuggestions',
+                    JSON.stringify(items)
+                );
+
+                const savedData = sessionStorage.getItem(
+                    'databaseGrocerySuggestions'
+                );
+
+                if (!savedData) {
+                    alert('Unable to save grocery suggestions.');
+                    return;
+                }
+
+                window.location.href = 'grocery-list.aspx';
+
+            }
+            catch (error) {
+
+                console.error(
+                    'Grocery suggestion transfer error:',
+                    error
+                );
+
+                alert('Unable to transfer suggestions: ' + error.message);
+            }
+
+        });
+    }
+    else {
+        console.error('Add / Remove Ingredients button not found.');
+    }
+
     render();
+}
+
+// Initialize once page is ready
+if (document.readyState === 'loading') {
+
+    document.addEventListener('DOMContentLoaded', initSuggestions);
+
+}
+else {
+
+    initSuggestions();
+
 }

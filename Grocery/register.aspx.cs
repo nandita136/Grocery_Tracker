@@ -1,9 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using System.Data.SqlClient;
 using System.Web.UI;
-using System.Web.UI.WebControls;
 
 namespace Grocery
 {
@@ -11,7 +8,6 @@ namespace Grocery
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
         }
 
         protected void Button1_Click(object sender, EventArgs e)
@@ -21,74 +17,136 @@ namespace Grocery
             string password = TextBox3.Text;
             string confirmPassword = TextBox4.Text;
 
-            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(confirmPassword))
+            // Validation
+            if (string.IsNullOrEmpty(name) ||
+                string.IsNullOrEmpty(email) ||
+                string.IsNullOrEmpty(password) ||
+                string.IsNullOrEmpty(confirmPassword))
             {
-                string scriptErr = "var err = document.querySelector('#form-error'); if(err){ err.textContent = 'All fields are required.'; err.style.display = 'block'; }";
-                ClientScript.RegisterStartupScript(this.GetType(), "regErr", scriptErr, true);
+                ShowMessage("All fields are required.", false);
                 return;
             }
 
             if (!email.Contains("@") || !email.Contains("."))
             {
-                string scriptErr = "var err = document.querySelector('#form-error'); if(err){ err.textContent = 'Enter a valid email address.'; err.style.display = 'block'; }";
-                ClientScript.RegisterStartupScript(this.GetType(), "regErr", scriptErr, true);
+                ShowMessage("Enter a valid email address.", false);
                 return;
             }
 
             if (password.Length < 6)
             {
-                string scriptErr = "var err = document.querySelector('#form-error'); if(err){ err.textContent = 'Password must be at least 6 characters.'; err.style.display = 'block'; }";
-                ClientScript.RegisterStartupScript(this.GetType(), "regErr", scriptErr, true);
+                ShowMessage("Password must be at least 6 characters.", false);
                 return;
             }
 
             if (password != confirmPassword)
             {
-                string scriptErr = "var err = document.querySelector('#form-error'); if(err){ err.textContent = 'Passwords do not match.'; err.style.display = 'block'; }";
-                ClientScript.RegisterStartupScript(this.GetType(), "regErr", scriptErr, true);
+                ShowMessage("Passwords do not match.", false);
                 return;
             }
 
-            string script = string.Format(@"
-                var users = getData('users') || [];
-                var exists = users.some(function(u) {{
-                    return u.email.toLowerCase() === '{0}'.toLowerCase();
-                }});
+            try
+            {
+                using (SqlConnection con = DatabaseHelper.GetConnection())
+                {
+                    con.Open();
 
-                var err = document.querySelector('#form-error');
-                var succ = document.querySelector('#form-success');
-                if (err) err.style.display = 'none';
+                    // Check whether email already exists
+                    string checkQuery = "SELECT COUNT(*) FROM Users WHERE Email = @Email";
 
-                if (exists) {{
-                    if (err) {{
-                        err.textContent = 'An account with this email already exists.';
-                        err.style.display = 'block';
-                    }}
-                }} else {{
-                    var newUser = {{
-                        id: generateId(users),
-                        name: '{1}',
-                        email: '{0}',
-                        password: '{2}',
-                        role: 'user'
-                    }};
-                    users.push(newUser);
-                    saveData('users', users);
-                    if (succ) {{
-                        succ.textContent = 'Registration successful! Redirecting to login...';
-                        succ.style.display = 'block';
-                    }}
-                    setTimeout(function() {{
-                        window.location.href = 'login.aspx';
-                    }}, 800);
-                }}
-            ",
-                email.Replace("'", "\\'"),
-                name.Replace("'", "\\'"),
-                password.Replace("'", "\\'")
+                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
+                    {
+                        checkCmd.Parameters.AddWithValue("@Email", email);
+
+                        int exists = Convert.ToInt32(checkCmd.ExecuteScalar());
+
+                        if (exists > 0)
+                        {
+                            ShowMessage("An account with this email already exists.", false);
+                            return;
+                        }
+                    }
+
+                    // Hash password before saving
+                    string passwordHash = CreatePasswordHash(password);
+
+                    // Insert new user
+                    string insertQuery = @"INSERT INTO Users
+                                         (FullName, Email, PasswordHash)
+                                         VALUES
+                                         (@FullName, @Email, @PasswordHash)";
+
+                    using (SqlCommand cmd = new SqlCommand(insertQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@FullName", name);
+                        cmd.Parameters.AddWithValue("@Email", email);
+                        cmd.Parameters.AddWithValue("@PasswordHash", passwordHash);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                // Registration successful
+                ShowMessage("Registration successful! Redirecting to login...", true);
+
+                ClientScript.RegisterStartupScript(
+                    this.GetType(),
+                    "redirectLogin",
+                    "setTimeout(function(){ window.location.href='login.aspx'; }, 1500);",
+                    true
+                );
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Registration failed: " + ex.Message, false);
+            }
+        }
+
+        // Display error or success message
+        private void ShowMessage(string message, bool success)
+        {
+            string elementId = success ? "form-success" : "form-error";
+
+            string safeMessage = message
+                .Replace("\\", "\\\\")
+                .Replace("'", "\\'")
+                .Replace("\r", "")
+                .Replace("\n", "\\n")
+                .Replace("<", "\\u003c")
+                .Replace(">", "\\u003e");
+
+            string script = "var el = document.getElementById('" + elementId + "');" +
+                            "if(el){" +
+                            "el.textContent='" + safeMessage + "';" +
+                            "el.style.display='block';" +
+                            "}";
+
+            ClientScript.RegisterStartupScript(
+                this.GetType(),
+                Guid.NewGuid().ToString(),
+                script,
+                true
             );
+        }
 
-            ClientScript.RegisterStartupScript(this.GetType(), "registerSuccess", script, true);
+        // Password hashing
+        private string CreatePasswordHash(string password)
+        {
+            byte[] salt = new byte[16];
+
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(salt);
+            }
+
+            using (var pbkdf2 = new System.Security.Cryptography.Rfc2898DeriveBytes(
+                password, salt, 100000))
+            {
+                byte[] hash = pbkdf2.GetBytes(32);
+
+                return Convert.ToBase64String(salt) + ":" +
+                       Convert.ToBase64String(hash);
+            }
         }
     }
 }

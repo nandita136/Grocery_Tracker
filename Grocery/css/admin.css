@@ -1,3 +1,4 @@
+
 /* ========================================
    ADMIN SHELL & SIDEBAR
 ======================================== */
@@ -103,7 +104,7 @@
 }
 
 /* ========================================
-   ADMIN KPI CARDS (Modern Design)
+   ADMIN KPI CARDS
 ======================================== */
 .admin-kpi {
     display: grid;
@@ -193,6 +194,7 @@
         color: var(--muted, #6b7280);
         font-weight: 600;
     }
+
 /* Page Header */
 .page-header {
     margin-bottom: 24px;
@@ -213,8 +215,9 @@
     gap: 20px;
     margin-top: 22px;
 }
+
 /* ========================================
-   INGREDIENT ROWS (DARK BORDERS)
+   INGREDIENT ROWS
 ======================================== */
 .ingredient-row {
     display: grid;
@@ -272,11 +275,11 @@
             grid-column: span 2;
         }
 }
+
 /* ========================================
    ADMIN GROCERY ITEMS DESIGN
 ======================================== */
 
-/* User Group Container */
 .user-grocery-group {
     background: #fff;
     border: 1px solid var(--border, #dcebe1);
@@ -285,20 +288,19 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.02);
 }
 
-/* User Header (e.g., Priyesha Chauhan) */
 .user-header {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 16px 20px;
-    background: #f9fbf9; /* Very light green tint */
+    background: #f9fbf9;
     border-bottom: 1px solid var(--border);
 }
 
 .user-avatar {
     width: 32px;
     height: 32px;
-    background: #dcfce7; /* Light green */
+    background: #dcfce7;
     color: #166534;
     border-radius: 50%;
     display: flex;
@@ -321,11 +323,10 @@
 
 .item-count {
     font-size: 0.75rem;
-    color: #10b981; /* Green */
+    color: #10b981;
     font-weight: 600;
 }
 
-/* Items List */
 .items-list {
     padding: 0;
 }
@@ -393,27 +394,25 @@
     text-transform: uppercase;
 }
 
-/* Category Colors */
 .cat-dairy {
     background: #eff6ff;
     color: #3b82f6;
 }
-/* Blue */
+
 .cat-grain {
     background: #fff7ed;
     color: #f97316;
 }
-/* Orange */
+
 .cat-veg {
     background: #dcfce7;
     color: #22c55e;
 }
-/* Green */
+
 .cat-fruit {
     background: #fef3c7;
     color: #d97706;
 }
-/* Yellow */
 
 .item-date {
     font-size: 0.75rem;
@@ -425,18 +424,19 @@
     color: #374151;
     font-size: 0.9rem;
 }
+
 /* ========================================
-   ADMIN SPECIAL MEAL REQUEST CARDS (Wide & Compact)
+   ADMIN SPECIAL MEAL REQUEST CARDS
 ======================================== */
 .admin-requests-grid {
     display: grid;
-    grid-template-columns: 1fr; /* Full width for maximum breadth */
+    grid-template-columns: 1fr;
     gap: 16px;
 }
 
 .admin-request-card {
     display: flex;
-    flex-direction: row; /* Horizontal layout */
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     background: #fff;
@@ -453,7 +453,6 @@
         box-shadow: 0 8px 24px rgba(31, 93, 58, 0.08);
     }
 
-/* Section 1: User & Status (Left) */
 .admin-card-header {
     display: flex;
     flex-direction: column;
@@ -494,7 +493,6 @@
         color: #991b1b;
     }
 
-/* Section 2: Details (Middle - takes up remaining space) */
 .admin-card-details {
     flex: 1;
     display: flex;
@@ -538,7 +536,6 @@
     line-height: 1.3;
 }
 
-/* Section 3: Actions (Right) */
 .admin-card-actions {
     display: flex;
     flex-direction: column;
@@ -554,7 +551,6 @@
         border-radius: 8px;
     }
 
-/* Responsive: Stack vertically on smaller screens */
 @media (max-width: 768px) {
     .admin-request-card {
         flex-direction: column;
@@ -566,4 +562,138 @@
         width: 100%;
         margin-top: 8px;
     }
-}4
+}
+
+/* ========================================
+   ADMIN MEAL MODAL - INGREDIENT DESIGN FIX
+======================================== */
+.modal-backdrop .ingredient-row {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr 0.7fr 1fr 36px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+    .modal-backdrop .ingredient-row input,
+    .modal-backdrop .ingredient-row select {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 10px;
+        border: 1px solid #cfe3d5;
+        border-radius: 8px;
+        background: #fff;
+        color: #1f2937;
+        font-size: 14px;
+    }
+
+        .modal-backdrop .ingredient-row input:focus,
+        .modal-backdrop .ingredient-row select:focus {
+            outline: none;
+            border-color: #16a34a;
+        }
+
+    .modal-backdrop .ingredient-row .remove-ingredient-btn {
+        width: 36px;
+        height: 38px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fff1f2;
+        color: #dc2626;
+        cursor: pointer;
+    }
+
+.modal-backdrop #add-ingredient-btn,
+.modal-backdrop .btn-secondary {
+    padding: 10px 16px;
+    border: 1px solid #16a34a;
+    border-radius: 8px;
+    background: #fff;
+    color: #15803d;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.modal-backdrop .btn-primary {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #16a34a;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.modal-backdrop .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+    .modal-backdrop .ingredient-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+        .modal-backdrop .ingredient-row .remove-ingredient-btn {
+            grid-column: span 2;
+            width: 100%;
+        }
+}
+
+/* ========================================
+   ADMIN MANAGE MEALS - EDIT & DELETE BUTTONS
+======================================== */
+
+.admin-shell .data-table td .btn-edit,
+.admin-shell .data-table td .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 8px 14px;
+    margin: 3px 5px 3px 0;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+/* Edit Button */
+.admin-shell .data-table td .btn-edit {
+    background: #ecfdf5;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+    .admin-shell .data-table td .btn-edit:hover {
+        background: #16a34a;
+        color: #fff;
+        border-color: #16a34a;
+    }
+
+/* Delete Button */
+.admin-shell .data-table td .btn-delete {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+    .admin-shell .data-table td .btn-delete:hover {
+        background: #dc2626;
+        color: #fff;
+        border-color: #dc2626;
+    }
+
+    .admin-shell .data-table td .btn-edit:focus,
+    .admin-shell .data-table td .btn-delete:focus {
+        outline: 2px solid #16a34a;
+        outline-offset: 2px;
+    }

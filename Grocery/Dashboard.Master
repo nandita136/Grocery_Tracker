@@ -4,6 +4,7 @@
 <html lang="en">
 <head runat="server">
     <meta charset="UTF-8">
+    <a href="Dashboard.Master">Dashboard.Master</a>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Grocery Tracker Dashboard</title>
     

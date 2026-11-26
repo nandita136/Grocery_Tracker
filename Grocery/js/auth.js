@@ -21,8 +21,11 @@ function loginUser() {
     };
 }
 function resetPassword() { const email = document.querySelector('#reset-email')?.value; const user = (getData('users') || []).find(item => item.email.toLowerCase() === email?.toLowerCase()); if (!user) return showToast('Email not found.', 'error'); showModal('Reset password', `<p class="muted">Demo mode: password reset is handled locally.</p><form id="reset-form"><div class="form-group"><label>New Password</label><input name="password" type="password" minlength="6" required></div><button class="btn btn-primary">Update Password</button></form>`); document.querySelector('#reset-form').addEventListener('submit', event => { event.preventDefault(); const password = new FormData(event.target).get('password'); const users = getData('users'); users.find(item => item.id === user.id).password = password; saveData('users', users); closeModal(); showToast('Password reset successfully!') }) }
-function logoutUser() { localStorage.removeItem('currentUser'); localStorage.removeItem('rememberUser'); location.href = 'login.aspx' }
-function loginAdmin() { const form = document.querySelector('#admin-login-form'); if (!form) return; form.addEventListener('submit', event => { event.preventDefault(); const data = Object.fromEntries(new FormData(form)); if (data.email !== 'admin@grocerytracker.com' || data.password !== 'admin123') return showFormMessage(document.querySelector('#form-error'), 'Invalid admin credentials.'); saveData('currentAdmin', { email: data.email, name: 'Administrator', role: 'admin' }); location.href = 'admin-dashboard.aspx' }) }
+function logoutUser() {
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('rememberUser');
+    location.href = 'dashboard.aspx?logout=1';
+} function loginAdmin() { const form = document.querySelector('#admin-login-form'); if (!form) return; form.addEventListener('submit', event => { event.preventDefault(); const data = Object.fromEntries(new FormData(form)); if (data.email !== 'admin@grocerytracker.com' || data.password !== 'admin123') return showFormMessage(document.querySelector('#form-error'), 'Invalid admin credentials.'); saveData('currentAdmin', { email: data.email, name: 'Administrator', role: 'admin' }); location.href = 'admin-dashboard.aspx' }) }
 function logoutAdmin() { localStorage.removeItem('currentAdmin'); location.href = 'admin-login.aspx' }
 function isUserLoggedIn() { return Boolean(getData('currentUser')) }
 function isAdminLoggedIn() { return Boolean(getData('currentAdmin')) }

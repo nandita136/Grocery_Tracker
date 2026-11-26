@@ -74,6 +74,10 @@
     <Content Include="admin-meals.aspx" />
     <Content Include="admin-special-meals.aspx" />
     <Content Include="admin-users.aspx" />
+    <Content Include="App_Data\GroceryTrackerDB.mdf" />
+    <Content Include="App_Data\GroceryTrackerDB_log.ldf">
+      <DependentUpon>GroceryTrackerDB.mdf</DependentUpon>
+    </Content>
     <Content Include="contact.aspx" />
     <Content Include="css\admin.css" />
     <Content Include="css\auth.css" />
@@ -183,6 +187,7 @@
     <Compile Include="dashboard.aspx.designer.cs">
       <DependentUpon>dashboard.aspx</DependentUpon>
     </Compile>
+    <Compile Include="DatabaseHelper.cs" />
     <Compile Include="forgot-password.aspx.cs">
       <DependentUpon>forgot-password.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

@@ -1,175 +1,463 @@
-// 1. Global function for ingredient rows
+
+/* ==========================================
+   ADMIN MANAGE MEALS
+   ========================================== */
+
+// Keep meals data in one shared variable
+window.mealsForModal = window.mealsForModal || [];
+
+
+// Escape HTML
+function escapeMealHTML(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+
+// Create Ingredient Row
 function ingredientRow(item = {}) {
+
     return `
-        <div class="ingredient-row" style="display: grid; grid-template-columns: 1.3fr .7fr .7fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px;">
-            <input name="ingredientName" placeholder="Enter ingredient name" value="${item.name || ''}" style="padding: 9px; border: 1px solid #cfe1d5; border-radius: 8px; width: 100%; background: #fff; color: #000;">
-            <input name="baseQty" type="number" placeholder="Enter quantity" value="${item.baseQty || item.quantity || ''}" style="padding: 9px; border: 1px solid #cfe1d5; border-radius: 8px; width: 100%; background: #fff; color: #000;">
-            <input name="unit" placeholder="Enter unit" value="${item.unit || 'g'}" style="padding: 9px; border: 1px solid #cfe1d5; border-radius: 8px; width: 100%; background: #fff; color: #000;">
-            <select name="ingredientCategory" style="padding: 9px; border: 1px solid #cfe1d5; border-radius: 8px; width: 100%; background: #fff; color: #000;">
-                <option value="" disabled ${!item.category ? 'selected' : ''}>Choose category</option>
-                <option ${item.category === 'Vegetables' ? 'selected' : ''}>Vegetables</option>
-                <option ${item.category === 'Fruits' ? 'selected' : ''}>Fruits</option>
-                <option ${item.category === 'Dairy' ? 'selected' : ''}>Dairy</option>
-                <option ${item.category === 'Grains' ? 'selected' : ''}>Grains</option>
-                <option ${item.category === 'Protein' ? 'selected' : ''}>Protein</option>
-                <option ${item.category === 'Spices' ? 'selected' : ''}>Spices</option>
-                <option ${item.category === 'Other' ? 'selected' : ''}>Other</option>
+        <div class="ingredient-row">
+
+            <input type="text"
+                class="ingredient-name"
+                placeholder="Ingredient name"
+                value="${escapeMealHTML(item.name || "")}">
+
+            <input type="number"
+                class="ingredient-qty"
+                placeholder="Quantity"
+                step="0.01"
+                min="0"
+                value="${item.baseQty !== undefined ? item.baseQty : (item.quantity || "")}">
+
+            <input type="text"
+                class="ingredient-unit"
+                placeholder="Unit"
+                value="${escapeMealHTML(item.unit || "")}">
+
+            <select class="ingredient-category">
+                <option value="">Category</option>
+                <option value="Vegetables" ${item.category === "Vegetables" ? "selected" : ""}>Vegetables</option>
+                <option value="Fruits" ${item.category === "Fruits" ? "selected" : ""}>Fruits</option>
+                <option value="Dairy" ${item.category === "Dairy" ? "selected" : ""}>Dairy</option>
+                <option value="Grains" ${item.category === "Grains" ? "selected" : ""}>Grains</option>
+                <option value="Spices" ${item.category === "Spices" ? "selected" : ""}>Spices</option>
+                <option value="Meat" ${item.category === "Meat" ? "selected" : ""}>Meat</option>
+                <option value="Other" ${item.category === "Other" ? "selected" : ""}>Other</option>
             </select>
-            <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()" style="padding: 9px 12px; border-radius: 8px;">&times;</button>
+
+            <button type="button"
+                class="remove-ingredient-btn"
+                onclick="this.closest('.ingredient-row').remove()">
+                ✕
+            </button>
+
         </div>
     `;
 }
 
+
+// Initialize Manage Meals Page
 function initAdminMeals() {
-    const searchInput = document.querySelector('#meal-search, #meal_search');
 
-    // Render Table
-    const render = () => {
-        const query = (searchInput?.value || '').toLowerCase();
-        const body = document.querySelector('#admin-meals-body');
-        const meals = getData('meals') || [];
+    const mealsField = document.getElementById("hfMealsJson");
+    const tableBody = document.getElementById("admin-meals-body");
+    const searchBox = document.getElementById("meal_search");
 
-        if (body) {
-            body.innerHTML = meals
-                .filter(meal =>
-                    meal.name.toLowerCase().includes(query) ||
-                    meal.category.toLowerCase().includes(query)
-                )
-                .map(meal => `
-                    <tr>
-                        <td><strong>${meal.name}</strong></td>
-                        <td>${meal.type}</td>
-                        <td>${meal.category}</td>
-                        <td>${meal.baseServings}</td>
-                        <td>
-                            <button type="button" class="btn btn-secondary small" onclick="openMealModal('${meal.id}')">Edit</button> 
-                            <button type="button" class="btn btn-danger small" onclick="removeMeal('${meal.id}')">Delete</button>
-                        </td>
-                    </tr>
-                `).join('') || '<tr><td colspan="5" class="muted">No meals found.</td></tr>';
-        }
-    };
+    if (!mealsField || !tableBody) {
+        console.error("Manage Meals page elements were not found.");
+        return;
+    }
 
-    // Delete Meal
-    window.removeMeal = id => {
-        if (!confirm('Are you sure you want to delete this meal?')) return;
-        saveData('meals', (getData('meals') || []).filter(meal => meal.id != id));
-        showToast('Meal deleted!');
-        render();
-    };
+    try {
+        window.mealsForModal = JSON.parse(mealsField.value || "[]");
+    }
+    catch (error) {
+        window.mealsForModal = [];
+        console.error("Meal loading error:", error);
+    }
 
-    // Open Modal (Add or Edit)
-    window.openMealModal = (id = null) => {
-        const meals = getData('meals') || [];
-        const meal = id ? meals.find(m => m.id == id) : null;
 
-        // STATIC DEMO DATA (Forces design to show up)
-        let ingredientsHTML = `
-            ${ingredientRow({ name: 'Chicken Breast', baseQty: 500, unit: 'g', category: 'Protein' })}
-            ${ingredientRow({ name: 'Onion', baseQty: 2, unit: 'pcs', category: 'Vegetables' })}
-            ${ingredientRow({ name: 'Garlic', baseQty: 4, unit: 'pcs', category: 'Vegetables' })}
-        `;
+    // Render meals in table
+    function renderMeals(searchText = "") {
 
-        // If it's a new meal, just show one empty row
-        if (!id) {
-            ingredientsHTML = ingredientRow({});
+        const search = searchText.toLowerCase();
+
+        const filteredMeals = window.mealsForModal.filter(meal => {
+
+            return (meal.name || "").toLowerCase().includes(search) ||
+                (meal.type || "").toLowerCase().includes(search) ||
+                (meal.category || "").toLowerCase().includes(search);
+        });
+
+
+        if (filteredMeals.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align:center;padding:25px;">
+                        No meals found.
+                    </td>
+                </tr>
+            `;
+
+            return;
         }
 
-        showModal(
-            meal ? 'Edit meal' : 'Add meal',
-            `
-            <form id="meal-form">
-                <div class="form-group">
-                    <label>Meal Name</label>
-                    <input name="name" placeholder="Enter meal name" value="${meal?.name || ''}" required style="width: 100%; padding: 10px; border: 1px solid #cfe1d5; border-radius: 8px; background: #fff; color: #000;">
-                </div>
-                
-                <div class="form-group">
-                    <label>Meal Type</label>
-                    <select name="type" required style="width: 100%; padding: 10px; border: 1px solid #cfe1d5; border-radius: 8px; background: #fff; color: #000;">
-                        <option value="" disabled ${!meal?.type ? 'selected' : ''}>Choose meal type</option>
-                        <option value="Breakfast" ${meal?.type === 'Breakfast' ? 'selected' : ''}>Breakfast</option>
-                        <option value="Lunch" ${meal?.type === 'Lunch' ? 'selected' : ''}>Lunch</option>
-                        <option value="Dinner" ${meal?.type === 'Dinner' ? 'selected' : ''}>Dinner</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label>Category</label>
-                    <select name="category" required style="width: 100%; padding: 10px; border: 1px solid #cfe1d5; border-radius: 8px; background: #fff; color: #000;">
-                        <option value="" disabled ${!meal?.category ? 'selected' : ''}>Choose category</option>
-                        <option value="Vegetarian" ${meal?.category === 'Vegetarian' ? 'selected' : ''}>Vegetarian</option>
-                        <option value="Non-Vegetarian" ${meal?.category === 'Non-Vegetarian' ? 'selected' : ''}>Non-Vegetarian</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label>Base Serving</label>
-                    <input name="baseServings" type="number" min="1" placeholder="Enter base serving" value="${meal?.baseServings || ''}" required style="width: 100%; padding: 10px; border: 1px solid #cfe1d5; border-radius: 8px; background: #fff; color: #000;">
-                </div>
-                
-                <h3 style="margin-top: 20px; margin-bottom: 12px;">Ingredients</h3>
+
+        tableBody.innerHTML = filteredMeals.map(meal => {
+
+            return `
+                <tr>
+
+                    <td>${escapeMealHTML(meal.name)}</td>
+
+                    <td>${escapeMealHTML(meal.type)}</td>
+
+                    <td>${escapeMealHTML(meal.category)}</td>
+
+                    <td>${escapeMealHTML(meal.baseServings)} people</td>
+
+                    <td>
+
+                        <button type="button"
+                            class="btn-edit"
+                            onclick="openMealModal(${meal.id})">
+                            Edit
+                        </button>
+
+                        <button type="button"
+                            class="btn-delete"
+                            onclick="removeMeal(${meal.id})">
+                            Delete
+                        </button>
+
+                    </td>
+
+                </tr>
+            `;
+        }).join("");
+    }
+
+
+    // Search meals
+    if (searchBox) {
+
+        searchBox.oninput = function () {
+            renderMeals(this.value);
+        };
+    }
+
+
+    // Display all meals
+    renderMeals();
+}
+
+
+// Add / Edit Meal Modal
+function openMealModal(id = null) {
+
+    let meal = null;
+
+    if (id !== null) {
+        meal = window.mealsForModal.find(m => m.id == id) || null;
+    }
+
+
+    let ingredients = meal && meal.ingredients
+        ? meal.ingredients
+        : [];
+
+
+    if (ingredients.length === 0) {
+        ingredients = [{}];
+    }
+
+
+    const title = meal ? "Edit Meal" : "Add New Meal";
+
+
+    const content = `
+
+        <div id="meal-form">
+
+            <div class="form-group">
+
+                <label>Meal Name</label>
+
+                <input type="text"
+                    id="meal-name"
+                    class="form-control"
+                    placeholder="Enter meal name"
+                    value="${escapeMealHTML(meal ? meal.name : "")}">
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Meal Type</label>
+
+                <select id="meal-type" class="form-control">
+
+                    <option value="">Select Meal Type</option>
+
+                    <option value="Breakfast" ${meal && meal.type === "Breakfast" ? "selected" : ""}>
+                        Breakfast
+                    </option>
+
+                    <option value="Lunch" ${meal && meal.type === "Lunch" ? "selected" : ""}>
+                        Lunch
+                    </option>
+
+                    <option value="Dinner" ${meal && meal.type === "Dinner" ? "selected" : ""}>
+                        Dinner
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Category</label>
+
+                <select id="meal-category" class="form-control">
+
+                    <option value="">Select Category</option>
+
+                    <option value="Vegetarian" ${meal && meal.category === "Vegetarian" ? "selected" : ""}>
+                        Vegetarian
+                    </option>
+
+                    <option value="Non-Vegetarian" ${meal && meal.category === "Non-Vegetarian" ? "selected" : ""}>
+                        Non-Vegetarian
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Base Servings</label>
+
+                <input type="number"
+                    id="meal-servings"
+                    class="form-control"
+                    min="1"
+                    value="${meal ? meal.baseServings : 2}">
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Ingredients</label>
+
                 <div id="ingredients-container">
-                    ${ingredientsHTML}
+                    ${ingredients.map(item => ingredientRow(item)).join("")}
                 </div>
-                <button type="button" class="btn btn-secondary" id="add-ingredient-btn" style="margin-top: 12px;">
-                    <i class="fa-solid fa-plus"></i> Add Ingredient
+
+                <button type="button"
+                    id="add-ingredient-btn"
+                    class="btn-secondary">
+                    + Add Ingredient
                 </button>
-                <button type="submit" class="btn btn-primary" style="margin-left: 8px">Save Meal</button>
-            </form>
-            `
-        );
 
-        // Wait a tiny bit for the modal to render in the DOM, then attach events
-        setTimeout(() => {
-            const addBtn = document.querySelector('#add-ingredient-btn');
-            if (addBtn) {
-                addBtn.onclick = () => {
-                    const container = document.querySelector('#ingredients-container');
-                    if (container) container.insertAdjacentHTML('beforeend', ingredientRow({}));
-                };
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                    class="btn-secondary"
+                    onclick="closeModal()">
+                    Cancel
+                </button>
+
+                <button type="button"
+                    id="save-meal-btn"
+                    class="btn-primary">
+                    Save Meal
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+
+    // Open modal using common.js function
+    if (typeof showModal !== "function") {
+        alert("Modal function is unavailable. Please check common.js.");
+        console.error("showModal() is not available.");
+        return;
+    }
+
+    showModal(title, content);
+
+
+    // Add Ingredient button
+    const addIngredientBtn = document.getElementById("add-ingredient-btn");
+
+    if (addIngredientBtn) {
+
+        addIngredientBtn.onclick = function () {
+
+            const container = document.getElementById("ingredients-container");
+
+            if (container) {
+                container.insertAdjacentHTML("beforeend", ingredientRow());
+            }
+        };
+    }
+
+
+    // Save Meal button
+    const saveMealBtn = document.getElementById("save-meal-btn");
+
+    if (saveMealBtn) {
+
+        saveMealBtn.onclick = function () {
+
+            const name = document.getElementById("meal-name").value.trim();
+
+            const type = document.getElementById("meal-type").value;
+
+            const category = document.getElementById("meal-category").value;
+
+            const baseServings = parseInt(
+                document.getElementById("meal-servings").value,
+                10
+            );
+
+
+            if (!name) {
+                alert("Please enter meal name.");
+                return;
             }
 
-            const form = document.querySelector('#meal-form');
-            if (form) {
-                form.onsubmit = (event) => {
-                    event.preventDefault();
-                    const formData = new FormData(form);
-                    const data = Object.fromEntries(formData);
+            if (!type) {
+                alert("Please select meal type.");
+                return;
+            }
 
-                    const ingredients = [...document.querySelectorAll('.ingredient-row')].map(row => ({
-                        name: row.querySelector('[name="ingredientName"]').value,
-                        baseQty: Number(row.querySelector('[name="baseQty"]').value),
-                        unit: row.querySelector('[name="unit"]').value,
-                        category: row.querySelector('[name="ingredientCategory"]').value
-                    })).filter(item => item.name);
+            if (!category) {
+                alert("Please select meal category.");
+                return;
+            }
 
-                    const currentMeals = getData('meals') || [];
-                    const newMealObj = {
-                        id: id || Date.now().toString(),
-                        name: data.name,
-                        type: data.type,
-                        category: data.category,
-                        baseServings: Number(data.baseServings),
-                        ingredients: ingredients
-                    };
+            if (!baseServings || baseServings <= 0) {
+                alert("Please enter valid base servings.");
+                return;
+            }
 
-                    if (meal) {
-                        const index = currentMeals.findIndex(m => m.id == id);
-                        if (index !== -1) currentMeals[index] = newMealObj;
-                    } else {
-                        currentMeals.push(newMealObj);
+
+            // Collect ingredients
+            const savedIngredients = [];
+
+            document.querySelectorAll("#ingredients-container .ingredient-row")
+                .forEach(row => {
+
+                    const ingredientName =
+                        row.querySelector(".ingredient-name").value.trim();
+
+                    const quantity =
+                        row.querySelector(".ingredient-qty").value;
+
+                    const unit =
+                        row.querySelector(".ingredient-unit").value.trim();
+
+                    const ingredientCategory =
+                        row.querySelector(".ingredient-category").value;
+
+
+                    if (ingredientName !== "") {
+
+                        savedIngredients.push({
+
+                            name: ingredientName,
+
+                            baseQty: parseFloat(quantity) || 0,
+
+                            unit: unit,
+
+                            category: ingredientCategory
+
+                        });
                     }
+                });
 
-                    saveData('meals', currentMeals);
-                    closeModal();
-                    showToast('Meal saved!');
-                    render();
-                };
+
+            // Prepare data for C# code-behind
+            const mealData = {
+
+                id: meal ? meal.id : 0,
+
+                name: name,
+
+                type: type,
+
+                category: category,
+
+                baseServings: baseServings,
+
+                ingredients: savedIngredients
+
+            };
+
+
+            const payloadField = document.getElementById("hfMealPayload");
+            const saveButton = document.getElementById("btnSaveMealDB");
+
+
+            if (!payloadField || !saveButton) {
+                alert("Database save controls were not found.");
+                console.error("hfMealPayload or btnSaveMealDB is missing.");
+                return;
             }
-        }, 100);
-    };
 
-    if (searchInput) searchInput.oninput = render;
-    render();
+
+            payloadField.value = JSON.stringify(mealData);
+
+            saveButton.click();
+
+        };
+    }
+
+}
+
+
+// Delete Meal
+function removeMeal(id) {
+
+    if (!confirm("Are you sure you want to delete this meal?")) {
+        return;
+    }
+
+
+    const deleteField = document.getElementById("hfDeleteMealID");
+    const deleteButton = document.getElementById("btnDeleteMealDB");
+
+
+    if (!deleteField || !deleteButton) {
+        alert("Database delete controls were not found.");
+        console.error("Delete controls are missing.");
+        return;
+    }
+
+
+    deleteField.value = id;
+
+    deleteButton.click();
+
 }

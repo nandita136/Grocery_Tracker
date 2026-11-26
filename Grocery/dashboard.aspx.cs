@@ -11,7 +11,34 @@ namespace Grocery
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Logout handling
+            if (Request.QueryString["logout"] == "1")
+            {
+                Session.Clear();
+                Session.Abandon();
 
+                string script = @"
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('rememberUser');
+                    window.location.href = 'login.aspx';
+                ";
+
+                ClientScript.RegisterStartupScript(
+                    this.GetType(),
+                    "logout",
+                    script,
+                    true
+                );
+
+                return;
+            }
+
+            // Check whether user is logged in
+            if (Session["UserID"] == null)
+            {
+                Response.Redirect("login.aspx");
+                return;
+            }
         }
     }
 }

@@ -1,24 +1,10 @@
-//using System;
-//using System.Collections.Generic;
-//using System.Linq;
-//using System.Web;
-//using System.Web.UI;
-//using System.Web.UI.WebControls;
-
-//namespace Grocery
-//{
-//    public partial class login : System.Web.UI.Page
-//    {
-//        protected void Page_Load(object sender, EventArgs e)
-//        {
-
-//        }
-//    }
-//}
-
 
 using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Web;
 using System.Web.UI;
+using System.Web.Script.Serialization;
 
 namespace Grocery
 {
@@ -33,50 +19,92 @@ namespace Grocery
             string email = txtEmail.Text.Trim();
             string password = txtPassword.Text;
 
-            string script;
-            if (string.IsNullOrEmpty(email) && string.IsNullOrEmpty(password))
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             {
-                // Default demo login
-                script = @"
-                    var users = getData('users') || [];
-                    var user = users.find(function(u) { return u.role === 'user'; }) || {
-                        id: 1,
-                        name: 'Priyesha Chauhan',
-                        email: 'priyesha@example.com',
-                        role: 'user'
-                    };
-
-                    saveData('currentUser', user);
-                    window.location.href = 'dashboard.aspx';
-                ";
+                ShowError("Please enter email and password.");
+                return;
             }
-            else
+
+            try
             {
-                script = string.Format(@"
-                    var users = getData('users') || [];
-                    var user = users.find(function(u) {{
-                        return u.email.toLowerCase() === '{0}'.toLowerCase() && u.password === '{1}';
-                    }});
+                using (SqlConnection con = DatabaseHelper.GetConnection())
+                {
+                    con.Open();
 
-                    if (user) {{
-                        saveData('currentUser', user);
-                        window.location.href = 'dashboard.aspx';
-                    }} else {{
-                        var error = document.getElementById('form-error');
-                        if (error) {{
-                            error.textContent = 'Incorrect email or password.';
-                            error.style.display = 'block';
-                        }}
-                    }}
-                ",
-                    email.Replace("'", "\\'"),
-                    password.Replace("'", "\\'")
-                );
+                    string query = @"SELECT UserID, FullName, Email
+                                     FROM Users
+                                     WHERE Email = @Email
+                                     AND Password = @Password";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = email;
+                        cmd.Parameters.Add("@Password", SqlDbType.VarChar, 100).Value = password;
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                int userId = Convert.ToInt32(reader["UserID"]);
+                                string fullName = reader["FullName"].ToString();
+                                string userEmail = reader["Email"].ToString();
+
+                                Session["UserID"] = userId;
+                                Session["FullName"] = fullName;
+                                Session["Email"] = userEmail;
+
+                                var user = new
+                                {
+                                    id = userId,
+                                    name = fullName,
+                                    email = userEmail,
+                                    role = "user"
+                                };
+
+                                JavaScriptSerializer serializer = new JavaScriptSerializer();
+                                string userJson = serializer.Serialize(user);
+
+                                string script = @"
+                                    saveData('currentUser', " + userJson + @");
+                                    window.location.href = 'dashboard.aspx';
+                                ";
+
+                                ClientScript.RegisterStartupScript(
+                                    this.GetType(),
+                                    "loginSuccess",
+                                    script,
+                                    true
+                                );
+
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                ShowError("Incorrect email or password.");
             }
+            catch (Exception ex)
+            {
+                ShowError("Login Error: " + ex.Message);
+            }
+        }
+
+        private void ShowError(string message)
+        {
+            string safeMessage = HttpUtility.JavaScriptStringEncode(message, true);
+
+            string script = @"
+                var error = document.getElementById('form-error');
+                if(error){
+                    error.textContent = " + safeMessage + @";
+                    error.style.display = 'block';
+                }
+            ";
 
             ClientScript.RegisterStartupScript(
                 this.GetType(),
-                "loginSuccess",
+                Guid.NewGuid().ToString(),
                 script,
                 true
             );

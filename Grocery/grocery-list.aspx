@@ -1,159 +1,553 @@
-<%@ Page Title="" Language="C#" MasterPageFile="~/Dashboard.Master" AutoEventWireup="true" CodeBehind="grocery-list.aspx.cs" Inherits="Grocery.grocery_list" %>
+<%@ Page Title="Grocery List" Language="C#" MasterPageFile="~/Dashboard.Master" AutoEventWireup="true" CodeBehind="grocery-list.aspx.cs" Inherits="Grocery.grocery_list" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+
     <style>
-        #btnAddItem, #btnSaveGroceryList { background: var(--light) !important; color: var(--dark) !important; border: 1px solid var(--border) !important; opacity: 1; }
-        #btnAddItem:hover, #btnSaveGroceryList:hover { background: #d8eee0 !important; color: var(--dark) !important; }
-        #btnOrderOnline { background: var(--green) !important; color: #fff !important; border: 1px solid var(--green) !important; opacity: 1; }
-        #btnOrderOnline:hover { background: var(--dark) !important; color: #fff !important; border-color: var(--dark) !important; }
-        #grocery-body .btn-secondary { background: var(--light) !important; color: var(--dark) !important; border: 1px solid var(--border) !important; opacity: 1; }
-        #grocery-body .btn-danger { background: #fee2e2 !important; color: var(--red) !important; border: 1px solid #fecaca !important; opacity: 1; }
+        .grocery-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .grocery-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+            .grocery-modal-overlay[hidden] {
+                display: none !important;
+            }
+
+        .grocery-modal {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.2);
+        }
+
+            .grocery-modal h2 {
+                margin-top: 0;
+                margin-bottom: 20px;
+            }
+
+            .grocery-modal .form-group {
+                margin-bottom: 15px;
+            }
+
+            .grocery-modal label {
+                display: block;
+                margin-bottom: 6px;
+                font-weight: 700;
+            }
+
+            .grocery-modal input,
+            .grocery-modal select {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                box-sizing: border-box;
+            }
+
+        .grocery-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .grocery-error {
+            display: block;
+            color: #dc2626;
+            margin-bottom: 12px;
+        }
+
+        .grocery-empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        .grocery-row-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        #btnAddItem,
+        #btnSaveGroceryList {
+            background: var(--light) !important;
+            color: var(--dark) !important;
+            border: 1px solid var(--border) !important;
+            opacity: 1;
+        }
+
+            #btnAddItem:hover,
+            #btnSaveGroceryList:hover {
+                background: #d8eee0 !important;
+                color: var(--dark) !important;
+            }
+
+        #btnOrderOnline {
+            background: var(--green) !important;
+            color: white !important;
+            border: 1px solid var(--green) !important;
+            opacity: 1;
+        }
+
+            #btnOrderOnline:hover {
+                background: var(--dark) !important;
+                color: white !important;
+            }
+
+        #grocery-body .btn-secondary {
+            background: var(--light) !important;
+            color: var(--dark) !important;
+            border: 1px solid var(--border) !important;
+            opacity: 1;
+        }
+
+        #grocery-body .btn-danger {
+            background: #fee2e2 !important;
+            color: var(--red) !important;
+            border: 1px solid #fecaca !important;
+            opacity: 1;
+        }
     </style>
+
 </asp:Content>
+
+
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <%--<main>
-    <section class="hero">
-        <div class="container hero-grid">
-            <div>
-                <div class="eyebrow">
-                    Fresh planning, less waste</div>
-                <h1>Plan Meals.<br>Track Groceries.<br>Save Time.</h1>
-                <p>
-                    Plan your weekly meals, automatically generate grocery suggestions, manage your shopping list, and organize special meals in one simple application.</p>
-                <div class="actions">
-                    <a class="btn btn-primary" href="register.aspx">Get Started Free <i class="fa-solid fa-arrow-right"></i></a><a class="btn btn-secondary" href="login.aspx">Login</a></div>
-            </div>
-            <div class="hero-art" aria-label="Fresh grocery illustration">
-            </div>
-        </div>
-    </section>
-    <section class="section">
-        <div class="container">
-            <div class="section-head">
-                <div class="eyebrow">
-                    Everything in one place</div>
-                <h2>Your kitchen, a little more organized</h2>
-                <p>
-                    Turn a handful of meal ideas into a calm, confident shopping routine.</p>
-            </div>
-            <div class="feature-grid">
-                <article class="card feature-card">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    <h3>Weekly Meal Planning</h3>
-                    <p>
-                        Map breakfast, lunch and dinner across your week.</p>
-                </article>
-                <article class="card feature-card">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <h3>Grocery Suggestions</h3>
-                    <p>
-                        Let your meal choices build an ingredient list.</p>
-                </article>
-                <article class="card feature-card">
-                    <i class="fa-solid fa-basket-shopping"></i>
-                    <h3>Grocery Management</h3>
-                    <p>
-                        Add, edit and check off what you need.</p>
-                </article>
-                <article class="card feature-card">
-                    <i class="fa-solid fa-cake-candles"></i>
-                    <h3>Special Meals</h3>
-                    <p>
-                        Scale recipes for celebrations and gatherings.</p>
-                </article>
-                <article class="card feature-card">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <h3>Easy Tracking</h3>
-                    <p>
-                        See your plans, lists and requests at a glance.</p>
-                </article>
-            </div>
-        </div>
-    </section>
-    <section class="section about-band">
-        <div class="container hero-grid">
-            <div>
-                <div class="eyebrow">
-                    About Grocery Tracker</div>
-                <h2>Good food starts with a good plan.</h2>
-                <p class="muted">
-                    Grocery Tracker is a practical meal planning companion for students and busy households. It keeps your recipes, shopping list and special occasions connected, using your browser for private, persistent storage.</p>
-                <a class="btn btn-secondary" href="about.aspx">Learn more <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-            <div class="card">
-                <h3><i class="fa-solid fa-seedling" style="color: var(--green)"></i>Built for everyday decisions</h3>
-                <p class="muted">
-                    Choose meals, adjust servings and let the quantities do the arithmetic. Less mental load, fewer forgotten ingredients.</p>
-            </div>
-        </div>
-    </section>
-    </main>--%>
-    <!doctype html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>Grocery List | Grocery Tracker</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-        <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="css/dashboard.css">
-    </head>
-    <body>
-        <div class="app-shell">
-            <main class="main-area">
-                <header class="topbar">
-                    <h1>Grocery List</h1>
-                    <div class="profile-chip"><span data-user-name>User</span><span class="avatar"><i class="fa-solid fa-user"></i></span></div>
-                </header>
-                <section class="content">
-                    <div class="inline">
-                        <div>
-                            <p class="eyebrow">Your shopping companion</p>
-                            <h2>Keep the list moving</h2>
-                        </div>
-                        <div class="actions">
-                            <asp:Button ID="btnAddItem" runat="server" Text="Add Item" CssClass="btn btn-secondary" OnClientClick="showGroceryModal(); return false;" ClientIDMode="Static" />
-                            <asp:Button ID="btnSaveGroceryList" runat="server" Text="Save" CssClass="btn btn-secondary" ClientIDMode="Static" OnClientClick="return false;" />
-                            <asp:Button ID="btnOrderOnline" runat="server" Text="Blinkit" CssClass="btn btn-primary" ClientIDMode="Static" OnClientClick="return false;" />
-                        </div>
+
+    <div class="app-shell">
+
+        <main class="main-area">
+
+            <header class="topbar">
+
+                <h1>Grocery List</h1>
+
+                <div class="profile-chip">
+                    <span data-user-name>User</span>
+
+                    <span class="avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                </div>
+
+            </header>
+
+
+            <section class="content">
+
+                <div class="inline">
+
+                    <div>
+                        <p class="eyebrow">Your shopping companion</p>
+                        <h2>Keep the list moving</h2>
                     </div>
-                    <div class="toolbar">
-                        <asp:TextBox ID="grocery_search" runat="server" placeholder="Search grocery items" ClientIDMode="Static"></asp:TextBox>
-                        <asp:DropDownList ID="grocery_category" runat="server" ClientIDMode="Static">
-                            <asp:ListItem Text="All categories" Value=""></asp:ListItem>
-                            <asp:ListItem Value="Vegetables">Vegetables</asp:ListItem>
-                            <asp:ListItem Value="Fruits">Fruits</asp:ListItem>
-                            <asp:ListItem Value="Dairy">Dairy</asp:ListItem>
-                            <asp:ListItem Value="Grains">Grains</asp:ListItem>
-                            <asp:ListItem Value="Protein">Protein</asp:ListItem>
-                            <asp:ListItem Value="Spices">Spices</asp:ListItem>
-                            <asp:ListItem Value="Other">Other</asp:ListItem>
-                        </asp:DropDownList>
+
+                    <div class="grocery-actions">
+
+                        <asp:Button
+                            ID="btnAddItem"
+                            runat="server"
+                            Text="Add Item"
+                            CssClass="btn btn-secondary"
+                            OnClick="btnAddItem_Click" />
+
+                        <asp:Button
+                            ID="btnSaveGroceryList"
+                            runat="server"
+                            Text="Save"
+                            CssClass="btn btn-secondary"
+                            OnClick="btnSaveGroceryList_Click" />
+
+                        <asp:Button
+                            ID="btnViewSavedLists"
+                            runat="server"
+                            Text="View Saved Lists"
+                            CssClass="btn btn-secondary"
+                            OnClick="btnViewSavedLists_Click" />
+
+                        <a href="https://blinkit.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-primary"
+                            id="btnOrderOnline">Blinkit</a>
+
                     </div>
-                    <div class="card table-wrap">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Grocery Item</th>
-                                    <th>Quantity</th>
-                                    <th>Category</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="grocery-body"></tbody>
-                        </table>
+
+                </div>
+
+
+                <div class="toolbar">
+
+                    <asp:TextBox
+                        ID="grocery_search"
+                        runat="server"
+                        ClientIDMode="Static"
+                        placeholder="Search grocery items"
+                        oninput="filterGroceryRows()">
+                    </asp:TextBox>
+
+                    <asp:DropDownList
+                        ID="grocery_category"
+                        runat="server"
+                        ClientIDMode="Static"
+                        onchange="filterGroceryRows()">
+
+                        <asp:ListItem Text="All categories" Value="" />
+                        <asp:ListItem Text="Vegetables" Value="Vegetables" />
+                        <asp:ListItem Text="Fruits" Value="Fruits" />
+                        <asp:ListItem Text="Dairy" Value="Dairy" />
+                        <asp:ListItem Text="Grains" Value="Grains" />
+                        <asp:ListItem Text="Protein" Value="Protein" />
+                        <asp:ListItem Text="Spices" Value="Spices" />
+                        <asp:ListItem Text="Other" Value="Other" />
+
+                    </asp:DropDownList>
+
+                </div>
+
+
+                <div class="card table-wrap">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Grocery Item</th>
+                                <th>Quantity</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="grocery-body">
+
+                            <asp:Repeater
+                                ID="rptGroceryItems"
+                                runat="server"
+                                OnItemCommand="rptGroceryItems_ItemCommand">
+
+                                <ItemTemplate>
+
+                                    <tr class="grocery-data-row"
+                                        data-item='<%# Eval("ItemName") %>'
+                                        data-category='<%# Eval("Category") %>'>
+
+                                        <td>
+                                            <strong><%# Eval("ItemName") %></strong>
+                                        </td>
+
+                                        <td>
+                                            <%# Eval("Quantity") %>
+                                            <%# Eval("Unit") %>
+                                        </td>
+
+                                        <td>
+                                            <%# Eval("Category") %>
+                                        </td>
+
+                                        <td>
+
+                                            <div class="grocery-row-actions">
+
+                                                <asp:Button
+                                                    ID="btnEdit"
+                                                    runat="server"
+                                                    Text="Edit"
+                                                    CssClass="btn btn-secondary small"
+                                                    CommandName="EditItem"
+                                                    CommandArgument='<%# Eval("GroceryItemID") %>' />
+
+                                                <asp:Button
+                                                    ID="btnDelete"
+                                                    runat="server"
+                                                    Text="Delete"
+                                                    CssClass="btn btn-danger small"
+                                                    CommandName="DeleteItem"
+                                                    CommandArgument='<%# Eval("GroceryItemID") %>'
+                                                    OnClientClick="return confirm('Are you sure you want to delete this item?');" />
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                </ItemTemplate>
+
+                            </asp:Repeater>
+
+                        </tbody>
+
+                    </table>
+
+
+                    <asp:Panel
+                        ID="pnlEmpty"
+                        runat="server"
+                        CssClass="grocery-empty">
+                        Your grocery list is empty.
+                   
+                    </asp:Panel>
+
+
+                    <div id="grocery-filter-empty"
+                        class="grocery-empty"
+                        style="display: none;">
+                        No matching grocery items found.
+                   
                     </div>
-                </section>
-            </main>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- ADD / EDIT MODAL -->
+
+    <div id="groceryModal"
+        class="grocery-modal-overlay"
+        hidden>
+
+        <div class="grocery-modal">
+
+            <h2>
+                <asp:Label
+                    ID="lblModalTitle"
+                    runat="server"
+                    Text="Add grocery item">
+                </asp:Label>
+            </h2>
+
+            <asp:Label
+                ID="lblError"
+                runat="server"
+                CssClass="grocery-error">
+            </asp:Label>
+
+            <asp:HiddenField
+                ID="hfGroceryItemID"
+                runat="server" />
+
+
+            <div class="form-group">
+
+                <label>Item Name</label>
+
+                <asp:TextBox
+                    ID="txtItemName"
+                    runat="server"
+                    MaxLength="150">
+                </asp:TextBox>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Quantity</label>
+
+                <asp:TextBox
+                    ID="txtQuantity"
+                    runat="server"
+                    TextMode="Number">
+                </asp:TextBox>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Unit</label>
+
+                <asp:TextBox
+                    ID="txtUnit"
+                    runat="server"
+                    MaxLength="30">
+                </asp:TextBox>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Category</label>
+
+                <asp:DropDownList
+                    ID="ddlCategory"
+                    runat="server">
+
+                    <asp:ListItem Text="Vegetables" Value="Vegetables" />
+                    <asp:ListItem Text="Fruits" Value="Fruits" />
+                    <asp:ListItem Text="Dairy" Value="Dairy" />
+                    <asp:ListItem Text="Grains" Value="Grains" />
+                    <asp:ListItem Text="Protein" Value="Protein" />
+                    <asp:ListItem Text="Spices" Value="Spices" />
+                    <asp:ListItem Text="Other" Value="Other" />
+
+                </asp:DropDownList>
+
+            </div>
+
+
+            <div class="grocery-modal-actions">
+
+                <asp:Button
+                    ID="btnCancel"
+                    runat="server"
+                    Text="Cancel"
+                    CssClass="btn btn-secondary"
+                    CausesValidation="false"
+                    OnClientClick="closeGroceryModal(); return false;" />
+
+                <asp:Button
+                    ID="btnModalSave"
+                    runat="server"
+                    Text="Save"
+                    CssClass="btn btn-primary"
+                    OnClick="btnModalSave_Click" />
+
+            </div>
+
         </div>
-        <div class="toast-wrap"></div>
-        <script src="js/storage.js"></script>
-        <script src="js/common.js"></script>
-        <script src="js/auth.js"></script>
-        <script src="js/grocery-list.js"></script>
-        <script>protectUserPage(); setupAppShell(false, 'Grocery List'); initGroceryList();</script>
-    </body>
-    </html>
+
+    </div>
+
+
+    <!-- SUGGESTION TRANSFER -->
+
+    <asp:HiddenField
+        ID="hfSuggestions"
+        runat="server" />
+
+    <asp:Button
+        ID="btnTransferSuggestions"
+        runat="server"
+        Style="display: none"
+        CausesValidation="false"
+        OnClick="btnTransferSuggestions_Click" />
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        function openGroceryModal() {
+            document.getElementById('groceryModal').hidden = false;
+        }
+
+        function closeGroceryModal() {
+            document.getElementById('groceryModal').hidden = true;
+        }
+
+
+        function filterGroceryRows() {
+
+            const searchBox = document.getElementById('grocery_search');
+            const categoryBox = document.getElementById('grocery_category');
+
+            const search = searchBox.value.toLowerCase().trim();
+            const category = categoryBox.value;
+
+            const rows = document.querySelectorAll('.grocery-data-row');
+
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+
+                const item =
+                    (row.getAttribute('data-item') || '').toLowerCase();
+
+                const rowCategory =
+                    row.getAttribute('data-category') || '';
+
+                const matchSearch = item.includes(search);
+                const matchCategory = !category || rowCategory === category;
+
+                const visible = matchSearch && matchCategory;
+
+                row.style.display = visible ? '' : 'none';
+
+                if (visible) {
+                    visibleCount++;
+                }
+            });
+
+            const emptyList =
+                document.getElementById('<%= pnlEmpty.ClientID %>');
+
+            const filterEmpty =
+                document.getElementById('grocery-filter-empty');
+
+            if (emptyList) {
+                emptyList.style.display =
+                    rows.length === 0 ? '' : 'none';
+            }
+
+            if (filterEmpty) {
+                filterEmpty.style.display =
+                    rows.length > 0 && visibleCount === 0 ? '' : 'none';
+            }
+
+        }
+
+
+        // UPDATED SUGGESTION TRANSFER CODE
+
+        window.addEventListener('load', function () {
+
+            const suggestions =
+                sessionStorage.getItem('databaseGrocerySuggestions');
+
+            if (suggestions) {
+
+                const hiddenField = document.getElementById(
+                    '<%= hfSuggestions.ClientID %>'
+                );
+
+                const transferButton = document.getElementById(
+                    '<%= btnTransferSuggestions.ClientID %>'
+                );
+
+                if (hiddenField && transferButton) {
+
+                    hiddenField.value = suggestions;
+
+                    sessionStorage.removeItem(
+                        'databaseGrocerySuggestions'
+                    );
+
+                    transferButton.click();
+
+                    return;
+                }
+            }
+
+            setupAppShell(false, 'Grocery List');
+            protectUserPage();
+            filterGroceryRows();
+
+        });
+
+    </script>
+
 </asp:Content>

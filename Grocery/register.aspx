@@ -46,6 +46,5 @@
     <script src="js/storage.js"></script>
     <script src="js/common.js"></script>
     <script src="js/auth.js"></script>
-    <script>registerUser();</script>
 
 </asp:Content>
