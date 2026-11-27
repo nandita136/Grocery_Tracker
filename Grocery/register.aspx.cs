@@ -68,19 +68,19 @@ namespace Grocery
                     }
 
                     // Hash password before saving
-                    string passwordHash = CreatePasswordHash(password);
+                    string passwordHash = CreatePassword(password);
 
                     // Insert new user
                     string insertQuery = @"INSERT INTO Users
-                                         (FullName, Email, PasswordHash)
+                                         (FullName, Email, Password)
                                          VALUES
-                                         (@FullName, @Email, @PasswordHash)";
+                                         (@FullName, @Email, @Password)";
 
                     using (SqlCommand cmd = new SqlCommand(insertQuery, con))
                     {
                         cmd.Parameters.AddWithValue("@FullName", name);
                         cmd.Parameters.AddWithValue("@Email", email);
-                        cmd.Parameters.AddWithValue("@PasswordHash", passwordHash);
+                        cmd.Parameters.AddWithValue("@Password", password);
 
                         cmd.ExecuteNonQuery();
                     }
@@ -130,7 +130,7 @@ namespace Grocery
         }
 
         // Password hashing
-        private string CreatePasswordHash(string password)
+        private string CreatePassword(string password)
         {
             byte[] salt = new byte[16];
 

@@ -433,6 +433,67 @@
     </div>
 
 
+    <!-- SAVED LISTS MODAL -->
+
+    <div id="savedListsModal"
+        class="grocery-modal-overlay"
+        hidden>
+
+        <div class="grocery-modal" style="max-width: 650px; max-height: 85vh; overflow-y: auto;">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">Saved Grocery Lists</h2>
+                <button type="button" class="btn btn-secondary small" onclick="closeSavedListsModal();" style="font-size: 1.1rem; line-height: 1; padding: 4px 10px;">&times;</button>
+            </div>
+
+            <asp:Panel ID="pnlNoSavedLists" runat="server" CssClass="grocery-empty" Visible="false">
+                No saved grocery lists found.
+            </asp:Panel>
+
+            <asp:Repeater ID="rptSavedLists" runat="server" OnItemCommand="rptSavedLists_ItemCommand">
+                <ItemTemplate>
+                    <div style="border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: #fafafa;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <div>
+                                <strong style="color: var(--dark); font-size: 1rem;">Saved on <%# Eval("SavedAtFormatted") %></strong>
+                                <div class="small muted"><%# Eval("ItemCount") %> items</div>
+                            </div>
+                            <asp:Button ID="btnDeleteSavedList" runat="server" Text="Delete" CssClass="btn btn-danger small"
+                                CommandName="DeleteSavedList" CommandArgument='<%# Eval("SavedListID") %>'
+                                OnClientClick="return confirm('Are you sure you want to delete this saved list?');" />
+                        </div>
+                        <table class="data-table" style="font-size: 0.9rem;">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Category</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <asp:Repeater ID="rptSavedListItems" runat="server" DataSource='<%# Eval("Items") %>'>
+                                    <ItemTemplate>
+                                        <tr>
+                                            <td><strong><%# Eval("ItemName") %></strong></td>
+                                            <td><%# Eval("Quantity") %> <%# Eval("Unit") %></td>
+                                            <td><%# Eval("Category") %></td>
+                                        </tr>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </tbody>
+                        </table>
+                    </div>
+                </ItemTemplate>
+            </asp:Repeater>
+
+            <div class="grocery-modal-actions" style="margin-top: 15px;">
+                <button type="button" class="btn btn-secondary" onclick="closeSavedListsModal();">Close</button>
+            </div>
+
+        </div>
+
+    </div>
+
     <!-- SUGGESTION TRANSFER -->
 
     <asp:HiddenField
@@ -450,6 +511,14 @@
     <!-- JAVASCRIPT -->
 
     <script>
+
+        function openSavedListsModal() {
+            document.getElementById('savedListsModal').hidden = false;
+        }
+
+        function closeSavedListsModal() {
+            document.getElementById('savedListsModal').hidden = true;
+        }
 
         function openGroceryModal() {
             document.getElementById('groceryModal').hidden = false;

@@ -244,9 +244,144 @@ namespace Grocery
         // SAVED LIST BUTTON
         // =========================================
 
+        public class SavedListViewModel
+        {
+            public int SavedListID { get; set; }
+            public DateTime SavedAt { get; set; }
+            public string SavedAtFormatted { get; set; }
+            public int ItemCount => Items != null ? Items.Count : 0;
+            public List<SavedItemViewModel> Items { get; set; }
+        }
+
+        public class SavedItemViewModel
+        {
+            public string ItemName { get; set; }
+            public decimal Quantity { get; set; }
+            public string Unit { get; set; }
+            public string Category { get; set; }
+        }
+
         protected void btnViewSavedLists_Click(object sender, EventArgs e)
         {
-            ShowMessage("Saved Lists feature is coming!");
+            LoadSavedLists();
+            OpenSavedListsModal();
+        }
+
+        private void LoadSavedLists()
+        {
+            List<SavedListViewModel> savedLists = new List<SavedListViewModel>();
+
+            using (SqlConnection con = DatabaseHelper.GetConnection())
+            {
+                con.Open();
+
+                string listQuery = @"
+                    SELECT SavedListID, SavedAt
+                    FROM SavedGroceryLists
+                    WHERE UserID = @UserID
+                    ORDER BY SavedAt DESC, SavedListID DESC";
+
+                using (SqlCommand cmd = new SqlCommand(listQuery, con))
+                {
+                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = CurrentUserID;
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            savedLists.Add(new SavedListViewModel
+                            {
+                                SavedListID = Convert.ToInt32(dr["SavedListID"]),
+                                SavedAt = Convert.ToDateTime(dr["SavedAt"]),
+                                SavedAtFormatted = Convert.ToDateTime(dr["SavedAt"]).ToString("dd MMM yyyy, hh:mm tt"),
+                                Items = new List<SavedItemViewModel>()
+                            });
+                        }
+                    }
+                }
+
+                foreach (var list in savedLists)
+                {
+                    string itemQuery = @"
+                        SELECT ItemName, Quantity, Unit, Category
+                        FROM SavedGroceryListItems
+                        WHERE SavedListID = @SavedListID
+                        ORDER BY SavedListItemID";
+
+                    using (SqlCommand cmd = new SqlCommand(itemQuery, con))
+                    {
+                        cmd.Parameters.Add("@SavedListID", SqlDbType.Int).Value = list.SavedListID;
+
+                        using (SqlDataReader dr = cmd.ExecuteReader())
+                        {
+                            while (dr.Read())
+                            {
+                                list.Items.Add(new SavedItemViewModel
+                                {
+                                    ItemName = dr["ItemName"].ToString(),
+                                    Quantity = dr["Quantity"] != DBNull.Value ? Convert.ToDecimal(dr["Quantity"]) : 0,
+                                    Unit = dr["Unit"] != DBNull.Value ? dr["Unit"].ToString() : "",
+                                    Category = dr["Category"] != DBNull.Value ? dr["Category"].ToString() : "Other"
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            rptSavedLists.DataSource = savedLists;
+            rptSavedLists.DataBind();
+            pnlNoSavedLists.Visible = savedLists.Count == 0;
+        }
+
+        protected void rptSavedLists_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName == "DeleteSavedList")
+            {
+                int savedListID = Convert.ToInt32(e.CommandArgument);
+
+                using (SqlConnection con = DatabaseHelper.GetConnection())
+                {
+                    con.Open();
+
+                    string query = @"
+                        DELETE FROM SavedGroceryLists
+                        WHERE SavedListID = @ID
+                          AND UserID = @UserID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.Add("@ID", SqlDbType.Int).Value = savedListID;
+                        cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = CurrentUserID;
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                LoadSavedLists();
+                OpenSavedListsModal();
+                ShowMessage("Saved list deleted successfully!");
+            }
+        }
+
+        private void OpenSavedListsModal()
+        {
+            ClientScript.RegisterStartupScript(
+                this.GetType(),
+                "OpenSavedListsModal",
+                "openSavedListsModal();",
+                true
+            );
+        }
+
+        private void CloseSavedListsModal()
+        {
+            ClientScript.RegisterStartupScript(
+                this.GetType(),
+                "CloseSavedListsModal",
+                "closeSavedListsModal();",
+                true
+            );
         }
 
         // =========================================
@@ -980,9 +1115,8 @@ namespace Grocery
 
         private void OpenModal()
         {
-            ScriptManager.RegisterStartupScript(
-                this,
-                GetType(),
+            ClientScript.RegisterStartupScript(
+                this.GetType(),
                 "OpenGroceryModal",
                 "openGroceryModal();",
                 true
@@ -991,9 +1125,8 @@ namespace Grocery
 
         private void CloseModal()
         {
-            ScriptManager.RegisterStartupScript(
-                this,
-                GetType(),
+            ClientScript.RegisterStartupScript(
+                this.GetType(),
                 "CloseGroceryModal",
                 "closeGroceryModal();",
                 true
@@ -1012,9 +1145,8 @@ namespace Grocery
                       .Replace("\r", "")
                       .Replace("\n", "");
 
-            ScriptManager.RegisterStartupScript(
-                this,
-                GetType(),
+            ClientScript.RegisterStartupScript(
+                this.GetType(),
                 Guid.NewGuid().ToString(),
                 "alert('" + safeMessage + "');",
                 true

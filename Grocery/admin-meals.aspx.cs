@@ -28,6 +28,12 @@ namespace Grocery
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["IsAdmin"] == null && Session["AdminEmail"] == null)
+            {
+                Response.Redirect("admin-login.aspx");
+                return;
+            }
+
             LoadMeals();
         }
 
@@ -283,6 +289,16 @@ namespace Grocery
                     {
                         try
                         {
+                            // Delete plan meals referencing this meal first to avoid FK constraint error
+                            string deletePlanMeals = @"DELETE FROM PlanMeals
+                                                       WHERE MealID = @MealID";
+
+                            using (SqlCommand cmd = new SqlCommand(deletePlanMeals, con, transaction))
+                            {
+                                cmd.Parameters.AddWithValue("@MealID", mealID);
+                                cmd.ExecuteNonQuery();
+                            }
+
                             // Delete ingredients first
                             string deleteIngredients = @"DELETE FROM MealIngredients
                                                         WHERE MealID = @MealID";
