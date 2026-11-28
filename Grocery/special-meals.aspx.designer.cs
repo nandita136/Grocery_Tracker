@@ -33,6 +33,15 @@ namespace Grocery
         protected global::System.Web.UI.WebControls.DropDownList occasion;
 
         /// <summary>
+        /// rptMeals control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptMeals;
+
+        /// <summary>
         /// lblPeople control.
         /// </summary>
         /// <remarks>
@@ -42,13 +51,13 @@ namespace Grocery
         protected global::System.Web.UI.WebControls.Label lblPeople;
 
         /// <summary>
-        /// people control.
+        /// hfSpecialPeople control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList people;
+        protected global::System.Web.UI.WebControls.HiddenField hfSpecialPeople;
 
         /// <summary>
         /// custom_people control.
@@ -67,6 +76,51 @@ namespace Grocery
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button generate_special;
+
+        /// <summary>
+        /// pnlSpecialResult control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSpecialResult;
+
+        /// <summary>
+        /// litResultOccasion control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litResultOccasion;
+
+        /// <summary>
+        /// litResultSummary control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litResultSummary;
+
+        /// <summary>
+        /// rptGeneratedIngredients control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptGeneratedIngredients;
+
+        /// <summary>
+        /// btnAddGeneratedToGrocery control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnAddGeneratedToGrocery;
 
         /// <summary>
         /// lblRequestOccasion control.
@@ -114,6 +168,15 @@ namespace Grocery
         protected global::System.Web.UI.WebControls.TextBox request_custom_people;
 
         /// <summary>
+        /// lblMealRequest control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblMealRequest;
+
+        /// <summary>
         /// meal_request control.
         /// </summary>
         /// <remarks>
@@ -123,6 +186,24 @@ namespace Grocery
         protected global::System.Web.UI.WebControls.TextBox meal_request;
 
         /// <summary>
+        /// lblRequirements control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRequirements;
+
+        /// <summary>
+        /// txtRequirements control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtRequirements;
+
+        /// <summary>
         /// btnRequestMeal control.
         /// </summary>
         /// <remarks>
@@ -130,5 +211,23 @@ namespace Grocery
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnRequestMeal;
+
+        /// <summary>
+        /// rptRequests control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptRequests;
+
+        /// <summary>
+        /// phNoRequests control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phNoRequests;
     }
 }

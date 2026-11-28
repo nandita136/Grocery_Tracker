@@ -29,7 +29,7 @@
                 <div class="modern-planner-header">
                     <div>
                         <h1>Weekly Meal Planner</h1>
-                        <p id="week-range">August 2026 · Week 1</p>
+                        <p id="week-range">Current Week</p>
                     </div>
 
                     <asp:Button
@@ -54,7 +54,7 @@
                         <button type="button" class="people-btn" onclick="selectPeople(3, this)">3</button>
                         <button type="button" class="people-btn" onclick="selectPeople(4, this)">4</button>
                         <button type="button" class="people-btn" onclick="selectPeople(5, this)">5</button>
-                        <button type="button" class="people-btn" id="custom-btn" onclick="selectPeople('custom', this)">Custom</button>
+                        <button type="button" class="people-btn" id="custom-btn" style="width: auto; min-width: 92px; padding: 0 18px;" onclick="selectPeople('custom', this)">Custom</button>
 
                         <input
                             type="number"
@@ -67,7 +67,6 @@
 
                     <div class="people-info">
                         Ingredients auto-calculated for
-                       
                         <strong id="people-count">2 people</strong>
                     </div>
 
@@ -86,7 +85,7 @@
                     <div class="day-card">
                         <div class="day-header">
                             <h3>Monday</h3>
-                            <span class="day-date">04 Aug</span>
+                            <span class="day-date" id="date-Monday"></span>
                         </div>
 
                         <div class="meal-section">
@@ -109,7 +108,7 @@
                     <div class="day-card">
                         <div class="day-header">
                             <h3>Tuesday</h3>
-                            <span class="day-date">05 Aug</span>
+                            <span class="day-date" id="date-Tuesday"></span>
                         </div>
 
                         <div class="meal-section">
@@ -132,7 +131,7 @@
                     <div class="day-card">
                         <div class="day-header">
                             <h3>Wednesday</h3>
-                            <span class="day-date">06 Aug</span>
+                            <span class="day-date" id="date-Wednesday"></span>
                         </div>
 
                         <div class="meal-section">
@@ -155,7 +154,7 @@
                     <div class="day-card">
                         <div class="day-header">
                             <h3>Thursday</h3>
-                            <span class="day-date">07 Aug</span>
+                            <span class="day-date" id="date-Thursday"></span>
                         </div>
 
                         <div class="meal-section">
@@ -178,7 +177,7 @@
                     <div class="day-card">
                         <div class="day-header">
                             <h3>Friday</h3>
-                            <span class="day-date">08 Aug</span>
+                            <span class="day-date" id="date-Friday"></span>
                         </div>
 
                         <div class="meal-section">
@@ -201,7 +200,7 @@
                     <div class="day-card">
                         <div class="day-header">
                             <h3>Saturday</h3>
-                            <span class="day-date">09 Aug</span>
+                            <span class="day-date" id="date-Saturday"></span>
                         </div>
 
                         <div class="meal-section">
@@ -224,7 +223,7 @@
                     <div class="day-card">
                         <div class="day-header">
                             <h3>Sunday</h3>
-                            <span class="day-date">10 Aug</span>
+                            <span class="day-date" id="date-Sunday"></span>
                         </div>
 
                         <div class="meal-section">
@@ -256,8 +255,42 @@
     <script src="js/meal-planner.js"></script>
 
     <script>
+        function updateCurrentWeekDates() {
+            const today = new Date();
+            const daysFromMonday = (today.getDay() + 6) % 7;
+            const monday = new Date(today);
+            monday.setDate(today.getDate() - daysFromMonday);
+
+            const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const dayIds = ['date-Monday', 'date-Tuesday', 'date-Wednesday', 'date-Thursday', 'date-Friday', 'date-Saturday', 'date-Sunday'];
+
+            for (let i = 0; i < 7; i++) {
+                const currentDay = new Date(monday);
+                currentDay.setDate(monday.getDate() + i);
+
+                const dd = String(currentDay.getDate()).padStart(2, '0');
+                const mmm = monthShort[currentDay.getMonth()];
+
+                const el = document.getElementById(dayIds[i]);
+                if (el) {
+                    el.textContent = dd + ' ' + mmm;
+                }
+            }
+
+            const weekOfMonth = Math.ceil(monday.getDate() / 7);
+            const weekRangeEl = document.getElementById('week-range');
+
+            if (weekRangeEl) {
+                weekRangeEl.textContent =
+                    monthFull[monday.getMonth()] + ' ' + monday.getFullYear() +
+                    ' - Week ' + weekOfMonth;
+            }
+        }
+
         protectUserPage();
         setupAppShell(false, 'Meal Planner');
+        updateCurrentWeekDates();
         initMealPlanner();
 
         function selectPeople(count, clickedBtn) {

@@ -15,6 +15,51 @@ namespace Grocery
     {
 
         /// <summary>
+        /// litTopUserName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litTopUserName;
+
+        /// <summary>
+        /// litInitials control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litInitials;
+
+        /// <summary>
+        /// litHeaderName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litHeaderName;
+
+        /// <summary>
+        /// litDisplayName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litDisplayName;
+
+        /// <summary>
+        /// litDisplayEmail control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litDisplayEmail;
+
+        /// <summary>
         /// txtEditName control.
         /// </summary>
         /// <remarks>
@@ -33,13 +78,40 @@ namespace Grocery
         protected global::System.Web.UI.WebControls.TextBox txtEditEmail;
 
         /// <summary>
-        /// txtEditMobile control.
+        /// btnSaveProfileChanges control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtEditMobile;
+        protected global::System.Web.UI.WebControls.Button btnSaveProfileChanges;
+
+        /// <summary>
+        /// litStatMealPlans control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litStatMealPlans;
+
+        /// <summary>
+        /// litStatSavedLists control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litStatSavedLists;
+
+        /// <summary>
+        /// litStatSpecialRequests control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litStatSpecialRequests;
 
         /// <summary>
         /// lblCurrentPassword control.

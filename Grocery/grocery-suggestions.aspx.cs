@@ -78,43 +78,11 @@ namespace Grocery
 
             planID = 0;
 
-            // Get latest valid meal plan for the current user.
-            string latestPlanQuery = @"
-                SELECT TOP 1 WP.PlanID
-                FROM WeeklyPlans WP
-                WHERE WP.UserID = @UserID
-                  AND EXISTS
-                  (
-                      SELECT 1
-                      FROM PlanMeals PM
-                      WHERE PM.PlanID = WP.PlanID
-                  )
-                ORDER BY WP.WeekStartDate DESC, WP.PlanID DESC";
-
-            using (SqlConnection con = DatabaseHelper.GetConnection())
-            {
-                con.Open();
-
-                using (SqlCommand cmd =
-                    new SqlCommand(latestPlanQuery, con))
-                {
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value =
-                        userID;
-
-                    object result = cmd.ExecuteScalar();
-
-                    if (result != null && result != DBNull.Value)
-                    {
-                        planID = Convert.ToInt32(result);
-                    }
-                }
-            }
-
-            if (planID > 0)
-            {
-                Session["SuggestionsPlanID"] = planID;
-            }
-            else
+            // Only show suggestions if a meal plan was explicitly generated in this session.
+            // Logging out clears Session, so suggestions automatically reset to empty.
+            if (Session["SuggestionsPlanID"] == null ||
+                !int.TryParse(Session["SuggestionsPlanID"].ToString(), out planID) ||
+                planID <= 0)
             {
                 Session.Remove("SuggestionsPlanID");
                 return dt;
@@ -338,6 +306,8 @@ namespace Grocery
                 planID
             );
 
+            Session["GrocerySessionInitialized"] = true;
+
             Response.Redirect("grocery-list.aspx");
         }
 
@@ -356,7 +326,7 @@ namespace Grocery
                 {
                     try
                     {
-                        // Option B: Remove old meal-plan-generated items while keeping manually added items (PlanID IS NULL).
+                        // Remove old meal-plan-generated items while keeping manually added items (PlanID IS NULL).
                         string clearOldPlanItemsQuery = @"
                             DELETE FROM GroceryItems
                             WHERE UserID = @UserID

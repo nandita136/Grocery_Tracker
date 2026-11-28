@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
@@ -38,7 +37,35 @@ namespace Grocery
 
             if (!IsPostBack)
             {
+                // Agar user ne logout karke dobara login kiya hai (naya session),
+                // toh pichhle session ke unsaved active items clear kar dein.
+                if (Session["GrocerySessionInitialized"] == null)
+                {
+                    ClearActiveGroceryItems();
+                    Session["GrocerySessionInitialized"] = true;
+                }
+
                 BindGroceryItems();
+            }
+        }
+
+        private void ClearActiveGroceryItems()
+        {
+            using (SqlConnection con = DatabaseHelper.GetConnection())
+            {
+                con.Open();
+
+                string query = @"
+                    DELETE FROM GroceryItems
+                    WHERE UserID = @UserID";
+
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                {
+                    cmd.Parameters.Add("@UserID", SqlDbType.Int)
+                        .Value = CurrentUserID;
+
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 
@@ -132,6 +159,8 @@ namespace Grocery
                 OpenModal();
                 return;
             }
+
+            Session["GrocerySessionInitialized"] = true;
 
             bool isEditing =
                 !string.IsNullOrWhiteSpace(hfGroceryItemID.Value);
@@ -497,7 +526,7 @@ namespace Grocery
 
         // =========================================
         // SAVE GROCERY LIST
-        // Copy to Saved Lists but keep active list
+        // Copy to Saved Lists and clear active list
         // =========================================
 
         protected void btnSaveGroceryList_Click(object sender, EventArgs e)
@@ -537,8 +566,7 @@ namespace Grocery
                             return;
                         }
 
-                        // Create saved list header
-
+                        // 1. Create saved list header
                         string headerQuery = @"
                             INSERT INTO SavedGroceryLists (UserID)
                             VALUES (@UserID);
@@ -557,8 +585,7 @@ namespace Grocery
                                 cmd.ExecuteScalar());
                         }
 
-                        // Copy active grocery items into saved list
-
+                        // 2. Copy active grocery items into saved list
                         string copyQuery = @"
                             INSERT INTO SavedGroceryListItems
                             (
@@ -591,7 +618,19 @@ namespace Grocery
                             cmd.ExecuteNonQuery();
                         }
 
-                        // Keep active GroceryItems unchanged
+                        // 3. Clear active GroceryItems so the current list becomes empty
+                        string clearActiveQuery = @"
+                            DELETE FROM GroceryItems
+                            WHERE UserID = @UserID";
+
+                        using (SqlCommand cmd = new SqlCommand(
+                            clearActiveQuery, con, transaction))
+                        {
+                            cmd.Parameters.Add("@UserID", SqlDbType.Int)
+                                .Value = CurrentUserID;
+
+                            cmd.ExecuteNonQuery();
+                        }
 
                         transaction.Commit();
                     }
@@ -622,6 +661,8 @@ namespace Grocery
                 ShowMessage("No suggestion data received!");
                 return;
             }
+
+            Session["GrocerySessionInitialized"] = true;
 
             try
             {
