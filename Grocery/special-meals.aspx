@@ -72,6 +72,17 @@
             font-size: 0.9rem;
             color: var(--muted);
         }
+
+        .reject-reason-note {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 6px 10px;
+            display: inline-block;
+        }
     </style>
 </asp:Content>
 
@@ -117,7 +128,7 @@
                                     <label class="meal-option-card">
                                         <input type="checkbox" name="selectedMealIds" value='<%# Eval("MealID") %>' />
                                         <i class="fa-solid fa-utensils" style="color: var(--green);"></i>
-                                        <span class="meal-option-text"><%# Eval("MealName") %></span>
+                                        <span class="meal-option-text"><%#: Eval("MealName") %></span>
                                     </label>
                                 </div>
                             </itemtemplate>
@@ -160,7 +171,8 @@
                         <h2>
                             <asp:Literal ID="litResultOccasion" runat="server" /></h2>
                         <p class="muted">
-                            <asp:Literal ID="litResultSummary" runat="server" /></p>
+                            <asp:Literal ID="litResultSummary" runat="server" />
+                        </p>
 
                         <div class="table-wrap" style="margin-top: 12px;">
                             <table class="data-table">
@@ -175,9 +187,9 @@
                                     <asp:Repeater ID="rptGeneratedIngredients" runat="server">
                                         <itemtemplate>
                                             <tr>
-                                                <td><strong><%# Eval("IngredientName") %></strong></td>
-                                                <td><%# Eval("Quantity") %> <%# Eval("Unit") %></td>
-                                                <td><%# Eval("Category") %></td>
+                                                <td><strong><%#: Eval("IngredientName") %></strong></td>
+                                                <td><%#: Eval("Quantity") %> <%#: Eval("Unit") %></td>
+                                                <td><%#: Eval("Category") %></td>
                                             </tr>
                                         </itemtemplate>
                                     </asp:Repeater>
@@ -197,7 +209,7 @@
                 <div class="card" style="margin-top: 20px">
                     <h2>Can't Find Your Meal? Request a Meal</h2>
                     <div class="toolbar" style="align-items: flex-end; flex-wrap: wrap; gap: 12px;">
-                        <div class="form-group" style="flex: 1; min-width: 160px;">
+                        <div class="form-group" style="flex: 1; min-width: 180px;">
                             <asp:Label ID="lblRequestOccasion" runat="server" Text="Occasion Type" AssociatedControlID="request_occasion"></asp:Label>
                             <asp:DropDownList ID="request_occasion" runat="server" ClientIDMode="Static">
                                 <asp:ListItem>Birthday Party</asp:ListItem>
@@ -209,32 +221,16 @@
                             </asp:DropDownList>
                         </div>
 
-                        <div class="form-group" style="flex: 1; min-width: 160px;">
-                            <asp:Label ID="lblRequestPeople" runat="server" Text="Number of People" AssociatedControlID="request_people"></asp:Label>
-                            <asp:DropDownList ID="request_people" runat="server" ClientIDMode="Static" onchange="toggleRequestCustomPeople()">
-                                <asp:ListItem>2</asp:ListItem>
-                                <asp:ListItem>4</asp:ListItem>
-                                <asp:ListItem>6</asp:ListItem>
-                                <asp:ListItem>8</asp:ListItem>
-                                <asp:ListItem>10</asp:ListItem>
-                                <asp:ListItem>15</asp:ListItem>
-                                <asp:ListItem>20</asp:ListItem>
-                                <asp:ListItem Value="custom">Custom</asp:ListItem>
-                            </asp:DropDownList>
-                            <asp:TextBox ID="request_custom_people" runat="server" TextMode="Number"
-                                placeholder="Enter number of people" ClientIDMode="Static"
-                                Style="display: none; margin-top: 8px; width: 100%; padding: 9px; border: 1px solid #cfe1d5; border-radius: 8px;">
+                        <div class="form-group" style="flex: 1; min-width: 180px;">
+                            <asp:Label ID="lblRequestPeople" runat="server" Text="Number of People" AssociatedControlID="txtRequestPeople"></asp:Label>
+                            <asp:TextBox ID="txtRequestPeople" runat="server" TextMode="Number" min="1"
+                                placeholder="Enter number of people" ClientIDMode="Static">
                             </asp:TextBox>
                         </div>
 
-                        <div class="form-group" style="flex: 1.5; min-width: 200px;">
+                        <div class="form-group" style="flex: 2; min-width: 220px;">
                             <asp:Label ID="lblMealRequest" runat="server" Text="Meal / Dish Name" AssociatedControlID="meal_request"></asp:Label>
                             <asp:TextBox ID="meal_request" runat="server" placeholder="Enter meal or dish name" ClientIDMode="Static"></asp:TextBox>
-                        </div>
-
-                        <div class="form-group" style="flex: 1.5; min-width: 200px;">
-                            <asp:Label ID="lblRequirements" runat="server" Text="Requirements (Optional)" AssociatedControlID="txtRequirements"></asp:Label>
-                            <asp:TextBox ID="txtRequirements" runat="server" placeholder="Any notes or dietary details" ClientIDMode="Static"></asp:TextBox>
                         </div>
 
                         <asp:Button ID="btnRequestMeal" runat="server" Text="Request"
@@ -250,9 +246,8 @@
                         <thead>
                             <tr>
                                 <th>Occasion</th>
-                                <th>People</th>
+                                <th>Number of People</th>
                                 <th>Meals</th>
-                                <th>Requirements</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -260,21 +255,26 @@
                             <asp:Repeater ID="rptRequests" runat="server">
                                 <itemtemplate>
                                     <tr>
-                                        <td><%# Eval("Occasion") %></td>
-                                        <td><%# Eval("NumberOfMembers") %></td>
-                                        <td><strong><%# Eval("RequestedMealName") %></strong></td>
-                                        <td><%# string.IsNullOrWhiteSpace(Convert.ToString(Eval("Requirements"))) ? "-" : Eval("Requirements") %></td>
+                                        <td><%#: Eval("Occasion") %></td>
+                                        <td><strong><%#: Eval("NumberOfMembers") %> people</strong></td>
+                                        <td><strong><%#: Eval("RequestedMealName") %></strong></td>
                                         <td>
-                                            <span class='badge <%# Convert.ToString(Eval("Status")).ToLower() %>'>
-                                                <%# Eval("Status") %>
+                                            <span class='badge <%#: Convert.ToString(Eval("Status")).ToLower() %>'>
+                                                <%#: Eval("Status") %>
                                             </span>
+                                            <asp:PlaceHolder ID="phRejectReason" runat="server"
+                                                Visible='<%# Convert.ToString(Eval("Status")).Equals("Rejected", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(Convert.ToString(Eval("RejectionReason"))) %>'>
+                                                <div class="reject-reason-note">
+                                                    <strong>Reason:</strong> <%#: Eval("RejectionReason") %>
+                                                </div>
+                                            </asp:PlaceHolder>
                                         </td>
                                     </tr>
                                 </itemtemplate>
                             </asp:Repeater>
                             <asp:PlaceHolder ID="phNoRequests" runat="server" Visible="false">
                                 <tr>
-                                    <td colspan="5" class="muted">No requests yet.</td>
+                                    <td colspan="4" class="muted">No requests yet.</td>
                                 </tr>
                             </asp:PlaceHolder>
                         </tbody>
@@ -288,49 +288,9 @@
     <script src="js/storage.js"></script>
     <script src="js/common.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/special-meals.js"></script>
     <script>
         protectUserPage();
         setupAppShell(false, 'Special Meals');
-
-        function selectSpecialPeople(value, pillElement) {
-            document.querySelectorAll('#specialPeoplePills .people-pill').forEach(p => p.classList.remove('active'));
-            pillElement.classList.add('active');
-
-            const hf = document.getElementById('hfSpecialPeople');
-            const customInput = document.getElementById('custom_people');
-            const textEl = document.getElementById('specialPeopleText');
-
-            if (value === 'custom') {
-                customInput.style.display = 'block';
-                customInput.focus();
-                textEl.innerHTML = 'Selected: <strong>' + (customInput.value || 'custom') + ' people</strong>';
-                if (customInput.value && Number(customInput.value) > 0) {
-                    hf.value = customInput.value;
-                }
-            } else {
-                customInput.style.display = 'none';
-                hf.value = value;
-                textEl.innerHTML = 'Selected: <strong>' + value + ' people</strong>';
-            }
-        }
-
-        function updateCustomSpecialPeople(val) {
-            const hf = document.getElementById('hfSpecialPeople');
-            const textEl = document.getElementById('specialPeopleText');
-            const num = parseInt(val, 10);
-            if (num > 0) {
-                hf.value = num;
-                textEl.innerHTML = 'Selected: <strong>' + num + ' people</strong>';
-            } else {
-                textEl.innerHTML = 'Selected: <strong>custom</strong>';
-            }
-        }
-
-        function toggleRequestCustomPeople() {
-            const ddl = document.getElementById('request_people');
-            const customInput = document.getElementById('request_custom_people');
-            if (!ddl || !customInput) return;
-            customInput.style.display = ddl.value === 'custom' ? 'block' : 'none';
-        }
     </script>
 </asp:Content>

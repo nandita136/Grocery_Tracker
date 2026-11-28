@@ -28,13 +28,22 @@ namespace Grocery
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["IsAdmin"] == null && Session["AdminEmail"] == null)
+            bool isAdminLoggedIn =
+                Session["AdminID"] != null ||
+                Session["IsAdmin"] != null ||
+                Session["AdminEmail"] != null ||
+                (Session["Role"] != null && Session["Role"].ToString().Equals("Admin", StringComparison.OrdinalIgnoreCase));
+
+            if (!isAdminLoggedIn)
             {
-                Response.Redirect("admin-login.aspx");
+                Response.Redirect("login.aspx", true);
                 return;
             }
 
-            LoadMeals();
+            if (!IsPostBack)
+            {
+                LoadMeals();
+            }
         }
 
         // Load all meals from database
@@ -49,8 +58,8 @@ namespace Grocery
                     con.Open();
 
                     string query = @"SELECT MealID, MealName, MealType, Category, BaseServing
-                                 FROM Meals
-                                 ORDER BY MealName";
+                                     FROM Meals
+                                     ORDER BY MealName";
 
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -74,12 +83,13 @@ namespace Grocery
                     foreach (Meal meal in meals)
                     {
                         string ingredientQuery = @"SELECT IngredientName, Quantity, Unit, IngredientCategory
-                                                  FROM MealIngredients
-                                                  WHERE MealID = @MealID";
+                                                   FROM MealIngredients
+                                                   WHERE MealID = @MealID
+                                                   ORDER BY MealIngredientID";
 
                         using (SqlCommand cmd = new SqlCommand(ingredientQuery, con))
                         {
-                            cmd.Parameters.AddWithValue("@MealID", meal.id);
+                            cmd.Parameters.Add("@MealID", SqlDbType.Int).Value = meal.id;
 
                             using (SqlDataReader reader = cmd.ExecuteReader())
                             {
@@ -100,59 +110,54 @@ namespace Grocery
                 }
 
                 JavaScriptSerializer serializer = new JavaScriptSerializer();
-
                 hfMealsJson.Value = serializer.Serialize(meals);
             }
             catch (Exception ex)
             {
                 hfMealsJson.Value = "[]";
-
-                string message = "Unable to load meals from database.\\n\\n" + ex.Message;
-
-                ClientScript.RegisterStartupScript(
-                    this.GetType(),
-                    "loadMealsError",
-                    "alert('" + message.Replace("'", "\\'") + "');",
-                    true
-                );
+                ShowMessage("Unable to load meals from database.\\n\\n" + ex.Message);
             }
         }
 
-        // Add or update meal
+        // Add or update meal (reflects in Meals, MealIngredients, and User Meal Planner)
         protected void btnSaveMealDB_Click(object sender, EventArgs e)
         {
             try
             {
                 JavaScriptSerializer serializer = new JavaScriptSerializer();
-
                 Meal meal = serializer.Deserialize<Meal>(hfMealPayload.Value);
 
                 if (meal == null)
                 {
+                    LoadMeals();
                     ShowMessage("Invalid meal data.");
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(meal.name))
                 {
+                    LoadMeals();
                     ShowMessage("Please enter meal name.");
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(meal.type))
                 {
+                    LoadMeals();
                     ShowMessage("Please select meal type.");
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(meal.category))
                 {
+                    LoadMeals();
                     ShowMessage("Please select meal category.");
                     return;
                 }
 
                 if (meal.baseServings <= 0)
                 {
+                    LoadMeals();
                     ShowMessage("Base servings must be greater than zero.");
                     return;
                 }
@@ -172,9 +177,9 @@ namespace Grocery
 
                         try
                         {
-                            // Update existing meal
                             if (meal.id > 0)
                             {
+                                // Update existing meal in Meals table
                                 string updateQuery = @"UPDATE Meals
                                                        SET MealName = @MealName,
                                                            MealType = @MealType,
@@ -184,28 +189,28 @@ namespace Grocery
 
                                 using (SqlCommand cmd = new SqlCommand(updateQuery, con, transaction))
                                 {
-                                    cmd.Parameters.AddWithValue("@MealName", meal.name);
-                                    cmd.Parameters.AddWithValue("@MealType", meal.type);
-                                    cmd.Parameters.AddWithValue("@Category", meal.category);
-                                    cmd.Parameters.AddWithValue("@BaseServing", meal.baseServings);
-                                    cmd.Parameters.AddWithValue("@MealID", meal.id);
+                                    cmd.Parameters.Add("@MealName", SqlDbType.VarChar, 100).Value = meal.name.Trim();
+                                    cmd.Parameters.Add("@MealType", SqlDbType.VarChar, 30).Value = meal.type.Trim();
+                                    cmd.Parameters.Add("@Category", SqlDbType.VarChar, 50).Value = meal.category.Trim();
+                                    cmd.Parameters.Add("@BaseServing", SqlDbType.Int).Value = meal.baseServings;
+                                    cmd.Parameters.Add("@MealID", SqlDbType.Int).Value = meal.id;
 
                                     cmd.ExecuteNonQuery();
                                 }
 
-                                // Remove old ingredients before inserting updated ones
+                                // Replace old ingredients in MealIngredients table
                                 string deleteIngredients = @"DELETE FROM MealIngredients
-                                                            WHERE MealID = @MealID";
+                                                             WHERE MealID = @MealID";
 
                                 using (SqlCommand cmd = new SqlCommand(deleteIngredients, con, transaction))
                                 {
-                                    cmd.Parameters.AddWithValue("@MealID", meal.id);
+                                    cmd.Parameters.Add("@MealID", SqlDbType.Int).Value = meal.id;
                                     cmd.ExecuteNonQuery();
                                 }
                             }
                             else
                             {
-                                // Insert new meal
+                                // Insert new meal into Meals table
                                 string insertQuery = @"INSERT INTO Meals
                                                        (MealName, MealType, Category, BaseServing)
                                                        OUTPUT INSERTED.MealID
@@ -214,36 +219,41 @@ namespace Grocery
 
                                 using (SqlCommand cmd = new SqlCommand(insertQuery, con, transaction))
                                 {
-                                    cmd.Parameters.AddWithValue("@MealName", meal.name);
-                                    cmd.Parameters.AddWithValue("@MealType", meal.type);
-                                    cmd.Parameters.AddWithValue("@Category", meal.category);
-                                    cmd.Parameters.AddWithValue("@BaseServing", meal.baseServings);
+                                    cmd.Parameters.Add("@MealName", SqlDbType.VarChar, 100).Value = meal.name.Trim();
+                                    cmd.Parameters.Add("@MealType", SqlDbType.VarChar, 30).Value = meal.type.Trim();
+                                    cmd.Parameters.Add("@Category", SqlDbType.VarChar, 50).Value = meal.category.Trim();
+                                    cmd.Parameters.Add("@BaseServing", SqlDbType.Int).Value = meal.baseServings;
 
                                     mealID = Convert.ToInt32(cmd.ExecuteScalar());
                                 }
                             }
 
-                            // Insert ingredients
+                            // Insert ingredients into MealIngredients table
                             foreach (Ingredient ingredient in meal.ingredients)
                             {
-                                if (ingredient == null ||
-                                    string.IsNullOrWhiteSpace(ingredient.name))
+                                if (ingredient == null || string.IsNullOrWhiteSpace(ingredient.name))
                                 {
                                     continue;
                                 }
 
                                 string ingredientQuery = @"INSERT INTO MealIngredients
-                                                            (MealID, IngredientName, Quantity, Unit, IngredientCategory)
-                                                          VALUES
-                                                            (@MealID, @IngredientName, @Quantity, @Unit, @IngredientCategory)";
+                                                           (MealID, IngredientName, Quantity, Unit, IngredientCategory)
+                                                           VALUES
+                                                           (@MealID, @IngredientName, @Quantity, @Unit, @IngredientCategory)";
 
                                 using (SqlCommand cmd = new SqlCommand(ingredientQuery, con, transaction))
                                 {
-                                    cmd.Parameters.AddWithValue("@MealID", mealID);
-                                    cmd.Parameters.AddWithValue("@IngredientName", ingredient.name);
-                                    cmd.Parameters.AddWithValue("@Quantity", ingredient.baseQty);
-                                    cmd.Parameters.AddWithValue("@Unit", ingredient.unit ?? "");
-                                    cmd.Parameters.AddWithValue("@IngredientCategory", ingredient.category ?? "");
+                                    cmd.Parameters.Add("@MealID", SqlDbType.Int).Value = mealID;
+                                    cmd.Parameters.Add("@IngredientName", SqlDbType.VarChar, 100).Value = ingredient.name.Trim();
+
+                                    SqlParameter qtyParam = cmd.Parameters.Add("@Quantity", SqlDbType.Decimal);
+                                    qtyParam.Precision = 10;
+                                    qtyParam.Scale = 2;
+                                    qtyParam.Value = ingredient.baseQty;
+
+                                    cmd.Parameters.Add("@Unit", SqlDbType.VarChar, 20).Value = (ingredient.unit ?? "").Trim();
+                                    cmd.Parameters.Add("@IngredientCategory", SqlDbType.VarChar, 50).Value =
+                                        string.IsNullOrWhiteSpace(ingredient.category) ? "Other" : ingredient.category.Trim();
 
                                     cmd.ExecuteNonQuery();
                                 }
@@ -264,11 +274,12 @@ namespace Grocery
             }
             catch (Exception ex)
             {
+                LoadMeals();
                 ShowMessage("Unable to save meal.\\n\\n" + ex.Message);
             }
         }
 
-        // Delete meal
+        // Delete meal from PlanMeals, MealIngredients, and Meals
         protected void btnDeleteMealDB_Click(object sender, EventArgs e)
         {
             try
@@ -277,6 +288,7 @@ namespace Grocery
 
                 if (mealID <= 0)
                 {
+                    LoadMeals();
                     ShowMessage("Invalid Meal ID.");
                     return;
                 }
@@ -289,33 +301,33 @@ namespace Grocery
                     {
                         try
                         {
-                            // Delete plan meals referencing this meal first to avoid FK constraint error
+                            // 1. Remove references from user PlanMeals
                             string deletePlanMeals = @"DELETE FROM PlanMeals
                                                        WHERE MealID = @MealID";
 
                             using (SqlCommand cmd = new SqlCommand(deletePlanMeals, con, transaction))
                             {
-                                cmd.Parameters.AddWithValue("@MealID", mealID);
+                                cmd.Parameters.Add("@MealID", SqlDbType.Int).Value = mealID;
                                 cmd.ExecuteNonQuery();
                             }
 
-                            // Delete ingredients first
+                            // 2. Remove ingredients from MealIngredients
                             string deleteIngredients = @"DELETE FROM MealIngredients
-                                                        WHERE MealID = @MealID";
+                                                         WHERE MealID = @MealID";
 
                             using (SqlCommand cmd = new SqlCommand(deleteIngredients, con, transaction))
                             {
-                                cmd.Parameters.AddWithValue("@MealID", mealID);
+                                cmd.Parameters.Add("@MealID", SqlDbType.Int).Value = mealID;
                                 cmd.ExecuteNonQuery();
                             }
 
-                            // Delete meal
+                            // 3. Delete meal from Meals
                             string deleteMeal = @"DELETE FROM Meals
                                                   WHERE MealID = @MealID";
 
                             using (SqlCommand cmd = new SqlCommand(deleteMeal, con, transaction))
                             {
-                                cmd.Parameters.AddWithValue("@MealID", mealID);
+                                cmd.Parameters.Add("@MealID", SqlDbType.Int).Value = mealID;
                                 cmd.ExecuteNonQuery();
                             }
 
@@ -334,17 +346,17 @@ namespace Grocery
             }
             catch (Exception ex)
             {
+                LoadMeals();
                 ShowMessage("Unable to delete meal.\\n\\n" + ex.Message);
             }
         }
 
-        // Display message
         private void ShowMessage(string message)
         {
             string safeMessage = message.Replace("\\", "\\\\")
-                                       .Replace("'", "\\'")
-                                       .Replace("\r", "")
-                                       .Replace("\n", "\\n");
+                                        .Replace("'", "\\'")
+                                        .Replace("\r", "")
+                                        .Replace("\n", "\\n");
 
             ClientScript.RegisterStartupScript(
                 this.GetType(),

@@ -1,50 +1,60 @@
+function escapeAdminGroceryHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function initAdminGrocery() {
-    // STATIC DATA FOR DESIGN PURPOSES
-    const staticGroceryData = [
-        {
-            userName: "Priyesha Chauhan",
-            items: [
-                { name: "Paneer", category: "Dairy", quantity: 500, unit: "g", date: "Aug 4" },
-                { name: "Basmati Rice", category: "Grains", quantity: 2, unit: "kg", date: "Aug 3" },
-                { name: "Butter", category: "Dairy", quantity: 100, unit: "g", date: "Aug 1" }
-            ]
-        },
-        {
-            userName: "Rahul Verma",
-            items: [
-                { name: "Tomatoes", category: "Vegetables", quantity: 1, unit: "kg", date: "Aug 4" },
-                { name: "Fresh Cream", category: "Dairy", quantity: 200, unit: "ml", date: "Aug 2" },
-                { name: "Onions", category: "Vegetables", quantity: 1, unit: "kg", date: "Jul 31" }
-            ]
+    const jsonField = document.getElementById('hfSavedGroceryJson');
+    let groceryData = [];
+
+    if (jsonField && jsonField.value) {
+        try {
+            groceryData = JSON.parse(jsonField.value);
+        } catch (err) {
+            console.error('Failed to parse saved grocery JSON:', err);
+            groceryData = [];
         }
-    ];
+    }
 
     const render = () => {
-        const query = document.querySelector('#admin-grocery-search').value.toLowerCase();
+        const searchEl = document.querySelector('#admin-grocery-search');
+        const query = (searchEl ? searchEl.value : '').toLowerCase().trim();
 
         let html = '';
 
-        staticGroceryData.forEach(group => {
-            // Filter items based on search (Item Name, Category, or User Name)
-            const matchingItems = group.items.filter(item => {
+        groceryData.forEach(group => {
+            const userName = group.userName || 'User';
+            const userEmail = group.userEmail || '';
+            const items = Array.isArray(group.items) ? group.items : [];
+
+            const matchingItems = items.filter(item => {
                 const nameMatch = (item.name || '').toLowerCase().includes(query);
                 const catMatch = (item.category || '').toLowerCase().includes(query);
-                const userMatch = group.userName.toLowerCase().includes(query);
+                const userMatch = userName.toLowerCase().includes(query) || userEmail.toLowerCase().includes(query);
                 return nameMatch || catMatch || userMatch;
             });
 
-            // Only render user group if they have matching items OR if search is empty
-            if (matchingItems.length > 0 || query === '') {
-                const initials = group.userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            if (matchingItems.length > 0) {
+                const initials = userName
+                    .split(' ')
+                    .filter(Boolean)
+                    .map(n => n[0])
+                    .join('')
+                    .substring(0, 2)
+                    .toUpperCase() || 'U';
 
                 html += `
                 <div class="user-grocery-group">
                     <!-- User Header -->
                     <div class="user-header">
-                        <div class="user-avatar">${initials}</div>
+                        <div class="user-avatar">${escapeAdminGroceryHtml(initials)}</div>
                         <div class="user-info">
-                            <strong>${group.userName}</strong>
-                            <span class="item-count">${matchingItems.length} items</span>
+                            <strong>${escapeAdminGroceryHtml(userName)}</strong>
+                            <span class="item-count">${escapeAdminGroceryHtml(userEmail)} · ${matchingItems.length} saved item${matchingItems.length === 1 ? '' : 's'}</span>
                         </div>
                     </div>
 
@@ -55,13 +65,13 @@ function initAdminGrocery() {
                                 <div class="item-index">${index + 1}</div>
                                 <div class="item-icon"><i class="fa-solid fa-leaf"></i></div>
                                 <div class="item-details">
-                                    <div class="item-name">${item.name}</div>
+                                    <div class="item-name">${escapeAdminGroceryHtml(item.name)}</div>
                                     <div class="item-meta">
-                                        <span class="category-badge ${getCategoryClass(item.category)}">${item.category}</span>
-                                        <span class="item-date">· ${item.date}</span>
+                                        <span class="category-badge ${getCategoryClass(item.category)}">${escapeAdminGroceryHtml(item.category)}</span>
+                                        <span class="item-date">· Saved on ${escapeAdminGroceryHtml(item.date)}</span>
                                     </div>
                                 </div>
-                                <div class="item-quantity">${item.quantity} ${item.unit}</div>
+                                <div class="item-quantity">${escapeAdminGroceryHtml(item.quantity)} ${escapeAdminGroceryHtml(item.unit)}</div>
                             </div>
                         `).join('')}
                     </div>
@@ -71,11 +81,10 @@ function initAdminGrocery() {
 
         const container = document.querySelector('#admin-grocery-body');
         if (container) {
-            container.innerHTML = html || '<div class="muted" style="padding: 40px; text-align: center; background: #fff; border-radius: 12px;">No grocery items found.</div>';
+            container.innerHTML = html || '<div class="muted" style="padding: 40px; text-align: center; background: #fff; border-radius: 12px;">No saved grocery items found.</div>';
         }
     };
 
-    // Helper: Get CSS class for category color
     function getCategoryClass(cat) {
         if (!cat) return '';
         const c = cat.toLowerCase();

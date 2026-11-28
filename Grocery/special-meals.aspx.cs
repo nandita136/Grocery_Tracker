@@ -37,7 +37,7 @@ namespace Grocery
         }
 
         // =========================================
-        // 1. LOAD MEALS FROM SQL SERVER (SAME AS MEAL PLANNER)
+        // 1. LOAD MEALS FROM SQL SERVER
         // =========================================
         private void BindMeals()
         {
@@ -80,7 +80,6 @@ namespace Grocery
                 }
             }
 
-            // Re-bind meals & requests so page state stays intact
             BindMeals();
             BindUserRequests();
 
@@ -110,7 +109,6 @@ namespace Grocery
                 return;
             }
 
-            // Store generated table in Session so "Add to Grocery List" can save it to GroceryItems
             Session["SpecialMealGeneratedItems"] = resultDt;
 
             litResultOccasion.Text = HttpUtility.HtmlEncode(occasion.SelectedValue);
@@ -404,17 +402,9 @@ namespace Grocery
         {
             string requestedMeal = meal_request.Text.Trim();
             string selectedOccasion = request_occasion.SelectedValue;
-            string requirements = txtRequirements.Text.Trim();
 
             int members = 0;
-            if (request_people.SelectedValue == "custom")
-            {
-                int.TryParse(request_custom_people.Text.Trim(), out members);
-            }
-            else
-            {
-                int.TryParse(request_people.SelectedValue, out members);
-            }
+            int.TryParse(txtRequestPeople.Text.Trim(), out members);
 
             if (string.IsNullOrWhiteSpace(requestedMeal))
             {
@@ -443,7 +433,6 @@ namespace Grocery
                         RequestedMealName,
                         Occasion,
                         NumberOfMembers,
-                        Requirements,
                         RequestDate,
                         Status
                     )
@@ -453,7 +442,6 @@ namespace Grocery
                         @RequestedMealName,
                         @Occasion,
                         @NumberOfMembers,
-                        @Requirements,
                         GETDATE(),
                         'Pending'
                     )";
@@ -465,18 +453,12 @@ namespace Grocery
                     cmd.Parameters.Add("@Occasion", SqlDbType.VarChar, 100).Value = selectedOccasion;
                     cmd.Parameters.Add("@NumberOfMembers", SqlDbType.Int).Value = members;
 
-                    if (string.IsNullOrWhiteSpace(requirements))
-                        cmd.Parameters.Add("@Requirements", SqlDbType.VarChar, 500).Value = DBNull.Value;
-                    else
-                        cmd.Parameters.Add("@Requirements", SqlDbType.VarChar, 500).Value = requirements;
-
                     cmd.ExecuteNonQuery();
                 }
             }
 
             meal_request.Text = "";
-            txtRequirements.Text = "";
-            request_custom_people.Text = "";
+            txtRequestPeople.Text = "";
 
             BindMeals();
             BindUserRequests();
@@ -484,24 +466,32 @@ namespace Grocery
         }
 
         // =========================================
-        // 5. LOAD LIVE REQUEST STATUS FROM SpecialMealRequests
+        // 5. LOAD LIVE REQUEST STATUS & REJECTION REASON
         // =========================================
         private void BindUserRequests()
         {
+            DataTable dt = new DataTable();
+
             using (SqlConnection con = DatabaseHelper.GetConnection())
             {
-                string query = @"
-                    SELECT
-                        RequestID,
-                        RequestedMealName,
-                        Occasion,
-                        NumberOfMembers,
-                        Requirements,
-                        RequestDate,
-                        Status
-                    FROM SpecialMealRequests
-                    WHERE UserID = @UserID
-                    ORDER BY RequestDate DESC, RequestID DESC";
+                con.Open();
+
+                bool hasReasonColumn = false;
+                using (SqlCommand checkCmd = new SqlCommand(
+                    "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'SpecialMealRequests' AND COLUMN_NAME = 'RejectionReason'", con))
+                {
+                    hasReasonColumn = Convert.ToInt32(checkCmd.ExecuteScalar()) > 0;
+                }
+
+                string query = hasReasonColumn
+                    ? @"SELECT RequestID, RequestedMealName, Occasion, NumberOfMembers, RequestDate, Status, RejectionReason
+                        FROM SpecialMealRequests
+                        WHERE UserID = @UserID
+                        ORDER BY RequestDate DESC, RequestID DESC"
+                    : @"SELECT RequestID, RequestedMealName, Occasion, NumberOfMembers, RequestDate, Status, CAST(NULL AS VARCHAR(500)) AS RejectionReason
+                        FROM SpecialMealRequests
+                        WHERE UserID = @UserID
+                        ORDER BY RequestDate DESC, RequestID DESC";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
@@ -509,15 +499,14 @@ namespace Grocery
 
                     using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                     {
-                        DataTable dt = new DataTable();
                         da.Fill(dt);
-
-                        rptRequests.DataSource = dt;
-                        rptRequests.DataBind();
-                        phNoRequests.Visible = dt.Rows.Count == 0;
                     }
                 }
             }
+
+            rptRequests.DataSource = dt;
+            rptRequests.DataBind();
+            phNoRequests.Visible = dt.Rows.Count == 0;
         }
 
         private void ShowAlert(string message)

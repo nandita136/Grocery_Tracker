@@ -47,6 +47,7 @@ function ingredientRow(item = {}) {
                 <option value="Fruits" ${item.category === "Fruits" ? "selected" : ""}>Fruits</option>
                 <option value="Dairy" ${item.category === "Dairy" ? "selected" : ""}>Dairy</option>
                 <option value="Grains" ${item.category === "Grains" ? "selected" : ""}>Grains</option>
+                <option value="Protein" ${item.category === "Protein" ? "selected" : ""}>Protein</option>
                 <option value="Spices" ${item.category === "Spices" ? "selected" : ""}>Spices</option>
                 <option value="Meat" ${item.category === "Meat" ? "selected" : ""}>Meat</option>
                 <option value="Other" ${item.category === "Other" ? "selected" : ""}>Other</option>

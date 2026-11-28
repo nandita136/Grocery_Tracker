@@ -13,14 +13,26 @@ namespace Grocery
             Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
             Response.Cache.SetNoStore();
 
-            // Block access if admin is not logged in
+            // Handle Admin Logout
+            if (Request.QueryString["logout"] == "1")
+            {
+                Session.Remove("AdminEmail");
+                Session.Remove("IsAdmin");
+                Session.Remove("AdminID");
+                Session.Abandon();
+                Response.Redirect("admin-login.aspx", true);
+                return;
+            }
+
+            // Check the exact Session keys set by admin-login.aspx.cs
             bool isAdminLoggedIn =
-                Session["AdminID"] != null ||
-                (Session["Role"] != null && Session["Role"].ToString().Equals("Admin", StringComparison.OrdinalIgnoreCase));
+                (Session["IsAdmin"] != null && Convert.ToBoolean(Session["IsAdmin"])) ||
+                Session["AdminEmail"] != null ||
+                Session["AdminID"] != null;
 
             if (!isAdminLoggedIn)
             {
-                Response.Redirect("login.aspx", true);
+                Response.Redirect("admin-login.aspx", true);
                 return;
             }
         }

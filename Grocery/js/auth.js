@@ -26,8 +26,10 @@ function logoutUser() {
     localStorage.removeItem('rememberUser');
     location.href = 'dashboard.aspx?logout=1';
 } function loginAdmin() { const form = document.querySelector('#admin-login-form'); if (!form) return; form.addEventListener('submit', event => { event.preventDefault(); const data = Object.fromEntries(new FormData(form)); if (data.email !== 'admin@grocerytracker.com' || data.password !== 'admin123') return showFormMessage(document.querySelector('#form-error'), 'Invalid admin credentials.'); saveData('currentAdmin', { email: data.email, name: 'Administrator', role: 'admin' }); location.href = 'admin-dashboard.aspx' }) }
-function logoutAdmin() { localStorage.removeItem('currentAdmin'); location.href = 'admin-login.aspx' }
-function isUserLoggedIn() { return Boolean(getData('currentUser')) }
+function logoutAdmin() {
+    localStorage.removeItem('currentAdmin');
+    location.href = 'admin-dashboard.aspx?logout=1';
+} function isUserLoggedIn() { return Boolean(getData('currentUser')) }
 function isAdminLoggedIn() { return Boolean(getData('currentAdmin')) }
 function getCurrentUser() { return getData('currentUser') }
 function getCurrentAdmin() { return getData('currentAdmin') }

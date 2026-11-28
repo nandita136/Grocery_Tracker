@@ -150,22 +150,13 @@ namespace Grocery
         protected global::System.Web.UI.WebControls.Label lblRequestPeople;
 
         /// <summary>
-        /// request_people control.
+        /// txtRequestPeople control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList request_people;
-
-        /// <summary>
-        /// request_custom_people control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox request_custom_people;
+        protected global::System.Web.UI.WebControls.TextBox txtRequestPeople;
 
         /// <summary>
         /// lblMealRequest control.
@@ -184,24 +175,6 @@ namespace Grocery
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox meal_request;
-
-        /// <summary>
-        /// lblRequirements control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRequirements;
-
-        /// <summary>
-        /// txtRequirements control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtRequirements;
 
         /// <summary>
         /// btnRequestMeal control.
