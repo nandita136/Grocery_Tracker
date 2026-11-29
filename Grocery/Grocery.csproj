@@ -89,20 +89,8 @@
     <Content Include="grocery-list.aspx" />
     <Content Include="grocery-suggestions.aspx" />
     <Content Include="Home.aspx" />
-    <Content Include="js\admin-grocery.js" />
-    <Content Include="js\admin-meals.js" />
-    <Content Include="js\admin-special-meals.js" />
-    <Content Include="js\admin-users.js" />
-    <Content Include="js\admin.js" />
     <Content Include="js\auth.js" />
     <Content Include="js\common.js" />
-    <Content Include="js\dashboard.js" />
-    <Content Include="js\grocery-list.js" />
-    <Content Include="js\grocery-suggestions.js" />
-    <Content Include="js\home.js" />
-    <Content Include="js\meal-planner.js" />
-    <Content Include="js\profile.js" />
-    <Content Include="js\special-meals.js" />
     <Content Include="js\storage.js" />
     <Content Include="login.aspx" />
     <Content Include="meal-planner.aspx" />
@@ -171,12 +159,6 @@
     <Compile Include="Admin.master.cs">
       <DependentUpon>Admin.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Admin.master.cs.cs">
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Admin.master.cs.designer.cs">
-      <DependentUpon>Admin.master.cs.cs</DependentUpon>
     </Compile>
     <Compile Include="contact.aspx.cs">
       <DependentUpon>contact.aspx</DependentUpon>
