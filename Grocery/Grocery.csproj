@@ -89,8 +89,18 @@
     <Content Include="grocery-list.aspx" />
     <Content Include="grocery-suggestions.aspx" />
     <Content Include="Home.aspx" />
+    <Content Include="js\admin-grocery.js" />
+    <Content Include="js\admin-meals.js" />
+    <Content Include="js\admin-special-meals.js" />
     <Content Include="js\auth.js" />
     <Content Include="js\common.js" />
+    <Content Include="js\dashboard.js" />
+    <Content Include="js\grocery-list.js" />
+    <Content Include="js\grocery-suggestions.js" />
+    <Content Include="js\home.js" />
+    <Content Include="js\meal-planner.js" />
+    <Content Include="js\profile.js" />
+    <Content Include="js\special-meals.js" />
     <Content Include="js\storage.js" />
     <Content Include="login.aspx" />
     <Content Include="meal-planner.aspx" />
@@ -286,6 +296,12 @@
     <None Include="Web.Release.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptCompile Include="globals.d.ts" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
