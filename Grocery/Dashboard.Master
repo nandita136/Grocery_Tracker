@@ -21,6 +21,30 @@
         <script src="js/storage.js"></script>
         <script src="js/common.js"></script>
         <script src="js/auth.js"></script>
+
+        <!-- Auto Logout on Inactivity (5 Minutes) -->
+        <script>
+            (function () {
+                var idleTimeLimit = 10 * 60 * 1000; // 5 minutes (300000 ms)
+                var idleTimer;
+
+                function autoLogout() {
+                    alert("Session expired due to inactivity. Please login again.");
+                    window.location.href = "logout.aspx";
+                }
+
+                function resetTimer() {
+                    clearTimeout(idleTimer);
+                    idleTimer = setTimeout(autoLogout, idleTimeLimit);
+                }
+
+                window.addEventListener("load", resetTimer);
+                document.addEventListener("mousemove", resetTimer);
+                document.addEventListener("keypress", resetTimer);
+                document.addEventListener("click", resetTimer);
+                document.addEventListener("scroll", resetTimer);
+            })();
+        </script>
     </form>
 </body>
 </html>

@@ -103,6 +103,7 @@
     <Content Include="js\special-meals.js" />
     <Content Include="js\storage.js" />
     <Content Include="login.aspx" />
+    <Content Include="logout.aspx" />
     <Content Include="meal-planner.aspx" />
     <Content Include="profile.aspx" />
     <Content Include="register.aspx" />
@@ -223,6 +224,13 @@
     </Compile>
     <Compile Include="login.aspx.designer.cs">
       <DependentUpon>login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="logout.aspx.cs">
+      <DependentUpon>logout.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="logout.aspx.designer.cs">
+      <DependentUpon>logout.aspx</DependentUpon>
     </Compile>
     <Compile Include="meal-planner.aspx.cs">
       <DependentUpon>meal-planner.aspx</DependentUpon>
