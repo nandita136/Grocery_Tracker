@@ -22,10 +22,10 @@
         <script src="js/common.js"></script>
         <script src="js/auth.js"></script>
 
-        <!-- Auto Logout on Inactivity (5 Minutes) -->
+        <!-- Auto Logout on Inactivity (10 Minutes) -->
         <script>
             (function () {
-                var idleTimeLimit = 10 * 60 * 1000; // 5 minutes (300000 ms)
+                var idleTimeLimit = 10 * 60 * 1000;
                 var idleTimer;
 
                 function autoLogout() {

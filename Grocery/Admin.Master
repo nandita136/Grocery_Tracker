@@ -22,21 +22,18 @@
 <body>
     <form id="form1" runat="server">
 
-        <!-- Shared JavaScript files: load only once -->
         <script src="js/storage.js"></script>
         <script src="js/common.js"></script>
         <script src="js/auth.js"></script>
 
-        <!-- Admin page content -->
         <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
 
-        <!-- Toast container -->
         <div class="toast-wrap"></div>
 
-        <!-- Auto Logout on Inactivity (5 Minutes) -->
+        <!-- Auto Logout on Inactivity (10 Minutes) -->
         <script>
             (function () {
-                var idleTimeLimit = 10 * 60 * 1000; // 5 minutes (300000 ms)
+                var idleTimeLimit = 10 * 60 * 1000;
                 var idleTimer;
 
                 function autoLogout() {

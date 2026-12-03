@@ -97,21 +97,13 @@
                     <asp:TextBox ID="txtEmail" runat="server"></asp:TextBox>
                 </div>
 
-
                 <div class="form-group">
                     <asp:Label ID="Label2" runat="server" Text="Password"></asp:Label>
                     <asp:TextBox ID="txtPassword" runat="server" TextMode="Password"></asp:TextBox>
                 </div>
                 <div class="inline small">
 
-
-                    <a href="forgot-password.aspx" class="btn btn-ghost" style="background: transparent;
-                    color: var(--green);
-                    border: 0;
-                    cursor: pointer;
-                    padding: 0;
-                    font-weight: 800;
-                    text-decoration: none;">Forgot Password ?</a>
+                    <a href="forgot-password.aspx" class="btn btn-ghost" style="background: transparent; color: var(--green); border: 0; cursor: pointer; padding: 0; font-weight: 800; text-decoration: none;">Forgot Password ?</a>
                 </div>
 
                 <asp:Button ID="btnSignIn"
@@ -125,7 +117,6 @@
                     class="small muted"
                     style="text-align: center; margin-top: 20px">
                     New here ?
-
                     <a
                         href="register.aspx"
                         style="color: var(--green); font-weight: 800">Create an account
@@ -140,28 +131,15 @@
                     <a
                         href="admin-login.aspx"
                         style="color: var(--purple); font-weight: 800">Admin Login
-
                     </a>
                 </p>
             </div>
-
         </main>
-
     </div>
 
-
     <div class="toast-wrap"></div>
-
-
     <script src="js/storage.js"></script>
     <script src="js/common.js"></script>
 
-   
-
 </asp:Content>
-
-
-
-
-
 
